@@ -66,14 +66,34 @@ body{padding:env(safe-area-inset-top,0) 0 calc(env(safe-area-inset-bottom,0) + 2
 
 /* Top bar Calibre */
 .topbar{
-  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  display:flex;flex-direction:column;gap:10px;
   background:var(--surface);border:1px solid var(--line);border-radius:12px;
-  padding:10px 12px;margin-bottom:10px;
+  padding:12px 14px;margin-bottom:10px;
 }
-.brand{display:flex;flex-direction:column;gap:2px;margin-right:auto;min-width:180px}
+.topbar-head{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:180px}
 .brand h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .brand .info{font-size:12px;color:var(--mut)}
-.toolbar-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toolbar-grid{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding-top:10px;border-top:1px solid var(--line-soft);
+}
+.tb-group{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:5px;border-radius:10px;
+  background:var(--surface-2);border:1px solid var(--line-soft);
+}
+.tb-group-label{
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--mut);padding:0 6px;user-select:none;
+}
+.tb-group button,.tb-group label.btn,.tb-group .import-opt{
+  min-height:36px;padding:0 10px;font-size:12px;border-radius:7px;
+  background:var(--surface);
+}
+.tb-group .import-opt{color:var(--fg)}
 
 /* Opzione controllo automatico importazione */
 .import-opt{
@@ -82,24 +102,24 @@ body{padding:env(safe-area-inset-top,0) 0 calc(env(safe-area-inset-bottom,0) + 2
   padding:0 10px;min-height:44px;border-radius:8px;
   background:var(--surface-2);border:1px solid var(--line);cursor:pointer;
 }
-.import-opt input{min-height:18px;width:18px;margin:0;accent-color:var(--acc)}
+.import-opt input{min-height:16px;width:16px;margin:0;accent-color:var(--acc)}
 
 /* Form aggiunta/modifica */
 .editor{
   display:grid;
   grid-template-columns:minmax(180px,1.5fr) minmax(150px,1.2fr) minmax(128px,.9fr) auto auto;
   gap:8px;align-items:center;
-  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
   padding:10px 12px;margin-bottom:10px;
 }
 .editor-cover-row{
   grid-column:1 / -1;
   display:flex;flex-wrap:wrap;align-items:center;gap:10px;
-  padding-top:6px;border-top:1px solid var(--line-soft);
+  padding-top:4px;border-top:1px solid var(--line-soft);
 }
 .thumb-preview{
-  width:34px;height:50px;object-fit:cover;border-radius:4px;
-  border:1px solid var(--line);background:var(--surface-2);flex:none;
+  width:34px;height:50px;object-fit:cover;border-radius:5px;
+  border:1px solid var(--line);background:var(--surface-2);
 }
 .stars-input{display:inline-flex;align-items:center;gap:1px;min-height:44px;padding:0 4px}
 .stars-input button{
@@ -113,7 +133,7 @@ body{padding:env(safe-area-inset-top,0) 0 calc(env(safe-area-inset-bottom,0) + 2
   display:grid;
   grid-template-columns:minmax(180px,1.7fr) repeat(2,minmax(126px,.85fr)) auto;
   gap:8px;align-items:center;
-  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
   padding:8px 12px;margin-bottom:14px;
 }
 .filter-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -144,10 +164,10 @@ button.armed{background:var(--danger);border-color:var(--danger);color:#fff}
 .section[hidden]{display:none}
 .sec-head{
   display:flex;align-items:center;gap:8px;
-  padding:8px 12px;
+  padding:7px 12px;
   background:var(--head-bg);
   border:1px solid var(--line);border-bottom:0;
-  border-radius:10px 10px 0 0;
+  border-radius:9px 9px 0 0;
   font-size:13px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
 }
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
@@ -160,13 +180,13 @@ button.armed{background:var(--danger);border-color:var(--danger);color:#fff}
   color:var(--mut);
 }
 
-/* Tabella Calibre ottimizzata per iPad verticale con miniatura accanto al titolo */
+/* Tabella Calibre ottimizzata per iPad verticale */
 .table-wrap{
-  background:var(--surface);border:1px solid var(--line);border-radius:0 0 10px 10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:0 0 9px 9px;
   overflow-x:auto;-webkit-overflow-scrolling:touch;
 }
 table.calibre{
-  width:100%;border-collapse:collapse;table-layout:fixed;
+  width:100%;border-collapse:collapse;table-layout:fixed;min-width:680px;
 }
 table.calibre thead th{
   position:sticky;top:0;z-index:1;
@@ -175,161 +195,197 @@ table.calibre thead th{
   text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);
   white-space:nowrap;
 }
+table.calibre thead th.sortable{
+  cursor:pointer;user-select:none;
+}
+table.calibre thead th.sortable:hover{
+  color:var(--acc);
+}
+table.calibre thead th.is-sorted{
+  color:var(--acc);
+}
+table.calibre col.col-title{width:36%}
+table.calibre col.col-author{width:20%}
+table.calibre col.col-status{width:14%}
+table.calibre col.col-rating{width:13%}
+table.calibre col.col-actions{width:17%}
 table.calibre tbody td{
-  padding:7px 10px;border-bottom:1px solid var(--line-soft);
-  vertical-align:middle;overflow:hidden;text-overflow:ellipsis;
+  padding:8px 10px;border-bottom:1px solid var(--line-soft);
+  vertical-align:middle;
 }
 table.calibre tbody tr:last-child td{border-bottom:0}
 table.calibre tbody tr:hover{background:var(--surface-2)}
 table.calibre tbody tr.is-selected{background:var(--acc-soft)}
-
-.col-title{width:36%}
-.col-author{width:20%}
-.col-status{width:14%}
-.col-rating{width:13%}
-.col-actions{width:17%;text-align:right!important}
+.empty-row td{
+  padding:16px;text-align:center;color:var(--mut);font-size:13px;
+}
 
 .title-cell{
   display:flex;align-items:center;gap:9px;min-width:0;
 }
 .row-cover{
-  width:30px;height:44px;border-radius:4px;object-fit:cover;flex:none;
+  width:30px;height:44px;object-fit:cover;border-radius:4px;flex:none;
   border:1px solid var(--line);background:var(--surface-2);
-  box-shadow:0 2px 5px rgba(15,23,42,.12);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
 }
 .row-cover-ph{
   width:30px;height:44px;border-radius:4px;flex:none;
-  border:1px solid var(--line);background:var(--acc-soft);color:var(--acc);
-  display:inline-flex;align-items:center;justify-content:center;
-  font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
-  box-shadow:0 1px 3px rgba(15,23,42,.08);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--head-bg);border:1px solid var(--line);
+  color:var(--mut);font-size:10px;font-weight:800;letter-spacing:.03em;
 }
-
 .title-btn{
-  background:none;border:0;padding:0;min-height:36px;flex:1;min-width:0;
-  justify-content:flex-start;text-align:left;font-weight:700;font-size:14px;
-  color:var(--fg);overflow:hidden;text-overflow:ellipsis;
+  background:none;border:0;padding:0;min-height:0;
+  color:var(--fg);font-weight:700;font-size:13.5px;text-align:left;
+  cursor:pointer;display:block;width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.title-btn:hover{color:var(--acc)}
-.author-cell{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
+.title-btn:hover{color:var(--acc);text-decoration:underline}
+.author-cell{
+  color:var(--mut);font-size:13px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
 .row-status{
-  width:100%;min-height:36px;padding:0 6px;font-size:12px;font-weight:600;
-  border-radius:6px;background:var(--surface);
+  width:100%;min-height:36px;padding:0 6px;font-size:12px;border-radius:7px;
 }
 .row-stars{display:inline-flex;align-items:center;gap:0}
 .row-stars button{
-  background:none;border:0;padding:0;min-width:22px;min-height:34px;
-  font-size:14px;color:#e8a317;border-radius:4px;
+  background:none;border:0;color:#e8a317;font-size:16px;line-height:1;
+  min-width:22px;min-height:36px;padding:0;cursor:pointer;border-radius:4px;
 }
-.row-stars button:hover{background:var(--surface-2)}
-
-.row-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px}
-.row-actions button{min-height:34px;padding:0 8px;font-size:12px;border-radius:6px}
-
-.empty-row td{
-  text-align:center!important;color:var(--mut);font-style:italic;
-  padding:16px 12px!important;
+.row-stars button:hover{background:var(--acc-soft)}
+.row-actions{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.row-actions button{
+  min-height:34px;padding:0 8px;font-size:11.5px;border-radius:7px;
 }
 
-/* Dialog dettagli / correzioni */
-dialog{padding:0;border:0;background:none;width:min(540px,94vw)}
-dialog::backdrop{background:rgba(2,6,23,.65);backdrop-filter:blur(4px)}
+/* Dialog scheda dettaglio e verifica */
+dialog{
+  padding:0;border:0;background:transparent;max-width:92vw;width:440px;color:var(--fg);
+}
+dialog::backdrop{background:rgba(15,23,42,.55);backdrop-filter:blur(3px)}
 dialog article{
-  background:var(--surface);color:var(--fg);border:1px solid var(--line);
-  border-radius:14px;padding:20px;overflow-wrap:anywhere;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);
 }
-.detail-grid{display:flex;gap:16px;align-items:flex-start}
+.detail-grid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;margin-bottom:14px}
 .detail-cover{
-  width:104px;height:156px;object-fit:cover;border-radius:8px;
-  border:1px solid var(--line);background:var(--surface-2);flex:none;
+  width:110px;height:160px;object-fit:cover;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface-2);
 }
 .detail-placeholder{
-  width:104px;height:156px;border-radius:8px;border:1px dashed var(--line);
-  background:var(--surface-2);color:var(--mut);
-  display:flex;align-items:center;justify-content:center;text-align:center;
-  font-size:11px;padding:8px;flex:none;
+  width:110px;height:160px;border-radius:8px;border:1px dashed var(--line);
+  background:var(--surface-2);color:var(--mut);font-size:12px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;
 }
-.detail-meta{flex:1;min-width:0}
-dialog h2{margin:0 0 4px;font-size:19px;font-weight:800}
-dialog p{margin:0 0 12px;color:var(--mut);font-size:13px}
-.dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.fx-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
-.fx-item input{min-height:20px;width:20px;margin-top:2px}
+.detail-meta h2{margin:0 0 4px;font-size:18px;line-height:1.2}
+.detail-meta p{margin:0 0 12px;font-size:13px;color:var(--mut)}
+.detail-meta select{width:100%}
+.dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dlg-row button{flex:1 1 auto;min-height:40px;font-size:12.5px}
+.detail-extra{
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);
+  display:flex;flex-direction:column;gap:10px;
+}
+.detail-extra h3{
+  margin:0;font-size:11px;font-weight:800;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--mut);
+}
+.detail-summary{
+  width:100%;min-height:130px;padding:9px 10px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--fg);
+  font:inherit;font-size:12.5px;line-height:1.45;resize:vertical;
+}
+.similar-list{
+  margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;
+}
+.similar-list li{
+  padding:7px 9px;border-radius:7px;background:var(--surface-2);
+  border:1px solid var(--line-soft);font-size:12.5px;line-height:1.35;
+}
+.similar-list li strong{color:var(--fg)}
+.similar-list li span{color:var(--mut)}
+.fx-item{
+  display:flex;align-items:center;gap:8px;padding:8px;
+  border:1px solid var(--line-soft);border-radius:8px;margin-bottom:6px;
+  font-size:12.5px;cursor:pointer;
+}
+.fx-item input{min-height:16px;width:16px;margin:0;accent-color:var(--acc)}
 
-/* Ottimizzazione specifica iPad Portrait (768px - 860px) */
-@media (max-width:860px){
+@media (max-width:820px){
   .editor{grid-template-columns:1fr 1fr}
-  .editor .stars-input{grid-column:1 / span 2;justify-content:flex-start}
-  .editor .editor-btns{grid-column:1 / -1;display:flex;gap:8px;justify-content:flex-end}
   .filters{grid-template-columns:1fr 1fr}
-  .filters .filter-meta{grid-column:1 / -1;justify-content:space-between}
-  table.calibre{min-width:0}
-  .col-title{width:36%}
-  .col-author{width:20%}
-  .col-status{width:14%}
-  .col-rating{width:13%}
-  .col-actions{width:17%}
-  table.calibre thead th,table.calibre tbody td{padding:7px 7px}
-  .row-stars button{min-width:19px;font-size:13px}
-  .row-actions button{padding:0 6px;font-size:11px}
 }
-@media (max-width:600px){
+@media (max-width:540px){
   .editor{grid-template-columns:1fr}
-  .editor .stars-input{grid-column:auto}
   .filters{grid-template-columns:1fr}
-  table.calibre{min-width:640px}
-  .detail-grid{flex-direction:column}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand">
-      <h1>La mia biblioteca</h1>
-      <div class="info" id="info">Caricamento…</div>
+    <div class="topbar-head">
+      <div class="brand">
+        <h1>La mia biblioteca</h1>
+        <div class="info" id="info">Caricamento…</div>
+      </div>
+      <button type="button" id="themeBtn">Tema: Auto</button>
     </div>
-    <div class="toolbar-actions">
-      <button type="button" id="sampleBtn" hidden>Carica esempi</button>
-      <label class="import-opt" title="Controlla Titolo/Autore invertiti e cerca la copertina su Open Library durante l'importazione">
-        <input type="checkbox" id="autoVerifyImport" checked>
-        Auto-verifica e copertine
-      </label>
-      <label class="btn">Importa file<input type="file" id="imp" multiple hidden></label>
-      <label class="btn">Importa CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label>
-      <button type="button" id="fetchAllCoversBtn">Cerca tutte le copertine</button>
-      <button type="button" id="verifyBtn">Verifica e cerca copertine</button>
-      <button type="button" class="danger" id="resetDbBtn">Reset database</button>
-      <button type="button" id="themeBtn" aria-label="Cambia tema">Tema: Auto</button>
+    <div class="toolbar-grid">
+      <div class="tb-group">
+        <span class="tb-group-label">Importa</span>
+        <label class="btn" for="imp">Importa file</label>
+        <input id="imp" type="file" multiple accept=".epub,.pdf,.mobi,.azw,.azw3" hidden>
+        <label class="btn" for="csv">Importa CSV</label>
+        <input id="csv" type="file" accept=".csv,text/csv" hidden>
+        <label class="import-opt" title="Controlla se titolo e autore sono invertiti e cerca la copertina su Open Library durante l'importazione">
+          <input id="autoVerifyImport" type="checkbox" checked>
+          <span>Auto-verifica e copertine</span>
+        </label>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Database</span>
+        <button type="button" id="exportDbBtn">Esporta database</button>
+        <label class="btn" for="importDb">Importa database</label>
+        <input id="importDb" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="resetDbBtn" class="danger">Reset database</button>
+      </div>
+      <div class="tb-group">
+        <span class="tb-group-label">Copertine</span>
+        <button type="button" id="fetchAllCoversBtn">Cerca tutte le copertine</button>
+        <button type="button" id="verifyBtn">Verifica e cerca copertine</button>
+      </div>
     </div>
   </header>
 
   <section class="editor" aria-label="Aggiungi o modifica libro">
-    <input id="t" placeholder="Titolo del libro">
-    <input id="a" placeholder="Autore">
-    <select id="s" aria-label="Stato iniziale"></select>
-    <div class="stars-input" id="st" aria-label="Valutazione"></div>
-    <div class="editor-btns">
-      <button type="button" class="pri" id="save" disabled>Aggiungi</button>
+    <input id="t" type="text" placeholder="Titolo del libro *" autocomplete="off">
+    <input id="a" type="text" placeholder="Autore" autocomplete="off">
+    <select id="s" aria-label="Stato di lettura"></select>
+    <div id="st" class="stars-input" aria-label="Valutazione a stelle"></div>
+    <div style="display:flex;gap:6px">
+      <button type="button" id="save" class="pri">Aggiungi</button>
       <button type="button" id="cancel" hidden>Annulla</button>
     </div>
     <div class="editor-cover-row">
-      <button type="button" id="findCoverBtn">Cerca copertina</button>
       <img id="coverPreview" class="thumb-preview" alt="Anteprima copertina" hidden>
-      <button type="button" id="clearCoverBtn" hidden>Rimuovi copertina</button>
+      <button type="button" id="findCoverBtn">Cerca copertina</button>
+      <button type="button" id="clearCoverBtn" class="danger" hidden>Rimuovi</button>
       <span id="coverStatus" style="font-size:12px;color:var(--mut)"></span>
     </div>
   </section>
 
-  <section class="filters" aria-label="Ricerca, filtro e ordinamento">
-    <input id="q" type="search" placeholder="Cerca titolo o autore…">
+  <section class="filters" aria-label="Filtri e ordinamento">
+    <input id="q" type="search" placeholder="Cerca per titolo o autore…">
     <select id="f" aria-label="Filtra per stato">
       <option value="">Tutti gli stati</option>
     </select>
     <select id="o" aria-label="Ordina per">
-      <option value="t">Ordina: Titolo</option>
-      <option value="a">Ordina: Autore</option>
+      <option value="t">Ordina: Titolo (A→Z)</option>
+      <option value="t-desc">Ordina: Titolo (Z→A)</option>
+      <option value="a">Ordina: Autore (A→Z)</option>
+      <option value="a-desc">Ordina: Autore (Z→A)</option>
       <option value="r">Ordina: Valutazione</option>
     </select>
     <div class="filter-meta">
@@ -343,7 +399,7 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:13px}
       <div class="table-wrap">
         <table class="calibre">
           <colgroup><col class="col-title"><col class="col-author"><col class="col-status"><col class="col-rating"><col class="col-actions"></colgroup>
-          <thead><tr><th>Titolo</th><th>Autore</th><th>Stato</th><th>Valutazione</th><th class="col-actions">Azioni</th></tr></thead>
+          <thead><tr><th class="sortable" data-sort="t">Titolo <span class="sort-ind"></span></th><th class="sortable" data-sort="a">Autore <span class="sort-ind"></span></th><th>Stato</th><th class="sortable" data-sort="r">Valutazione <span class="sort-ind"></span></th><th class="col-actions">Azioni</th></tr></thead>
           <tbody id="body-iniziati"></tbody>
         </table>
       </div>
@@ -354,7 +410,7 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:13px}
       <div class="table-wrap">
         <table class="calibre">
           <colgroup><col class="col-title"><col class="col-author"><col class="col-status"><col class="col-rating"><col class="col-actions"></colgroup>
-          <thead><tr><th>Titolo</th><th>Autore</th><th>Stato</th><th>Valutazione</th><th class="col-actions">Azioni</th></tr></thead>
+          <thead><tr><th class="sortable" data-sort="t">Titolo <span class="sort-ind"></span></th><th class="sortable" data-sort="a">Autore <span class="sort-ind"></span></th><th>Stato</th><th class="sortable" data-sort="r">Valutazione <span class="sort-ind"></span></th><th class="col-actions">Azioni</th></tr></thead>
           <tbody id="body-daleggere"></tbody>
         </table>
       </div>
@@ -365,7 +421,7 @@ dialog p{margin:0 0 12px;color:var(--mut);font-size:13px}
       <div class="table-wrap">
         <table class="calibre">
           <colgroup><col class="col-title"><col class="col-author"><col class="col-status"><col class="col-rating"><col class="col-actions"></colgroup>
-          <thead><tr><th>Titolo</th><th>Autore</th><th>Stato</th><th>Valutazione</th><th class="col-actions">Azioni</th></tr></thead>
+          <thead><tr><th class="sortable" data-sort="t">Titolo <span class="sort-ind"></span></th><th class="sortable" data-sort="a">Autore <span class="sort-ind"></span></th><th>Stato</th><th class="sortable" data-sort="r">Valutazione <span class="sort-ind"></span></th><th class="col-actions">Azioni</th></tr></thead>
           <tbody id="body-letti"></tbody>
         </table>
       </div>
@@ -464,7 +520,18 @@ function updateCoverPreview(){
 }
 
 function normStr(s){
-  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").trim();
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+
+function tokenSimilarity(a,b){
+  const ta=normStr(a).split(" ").filter(w=>w.length>1);
+  const tb=normStr(b).split(" ").filter(w=>w.length>1);
+  if(!ta.length||!tb.length)return 0;
+  let hits=0;
+  for(const wa of ta){
+    if(tb.some(wb=>wb===wa||wb.includes(wa)||wa.includes(wb)))hits++;
+  }
+  return hits/Math.max(ta.length,tb.length);
 }
 
 function scoreMatch(doc,qTitle,qAuthor){
@@ -474,36 +541,293 @@ function scoreMatch(doc,qTitle,qAuthor){
   const nt=normStr(qTitle);
   const na=normStr(qAuthor);
   if(nt&&dt){
-    if(dt===nt)score+=5;
-    else if(dt.includes(nt)||nt.includes(dt))score+=3;
+    if(dt===nt)score+=8;
+    else if(dt.includes(nt)||nt.includes(dt))score+=5;
+    score+=tokenSimilarity(nt,dt)*6;
   }
   if(na&&da){
-    if(da.includes(na)||na.includes(da))score+=4;
+    if(da.includes(na)||na.includes(da))score+=5;
+    score+=tokenSimilarity(na,da)*4;
   }
-  if(doc.cover_i)score+=1;
+  if(doc.cover_i)score+=1.5;
   return score;
 }
 
-async function queryOpenLibrary(title, author){
+async function fetchOL(params){
   try{
-    const params=new URLSearchParams();
-    if(title)params.set("title",title);
-    if(author)params.set("author",author);
-    params.set("limit","3");
     const r=await fetch("https://openlibrary.org/search.json?"+params.toString());
-    if(!r.ok)return null;
+    if(!r.ok)return [];
     const data=await r.json();
-    const docs=data&&Array.isArray(data.docs)?data.docs:[];
-    if(!docs.length)return null;
-    let best=null,bestScore=-1;
-    for(const d of docs){
-      const sc=scoreMatch(d,title,author);
-      if(sc>bestScore){bestScore=sc;best=d;}
-    }
-    return best?{doc:best,score:bestScore}:null;
+    return data&&Array.isArray(data.docs)?data.docs:[];
   }catch(e){
-    return null;
+    return [];
   }
+}
+
+async function queryOpenLibrary(title, author){
+  const t=String(title||"").trim();
+  const a=String(author||"").trim();
+  if(!t&&!a)return null;
+
+  // 1) Ricerca mirata titolo/autore
+  const p1=new URLSearchParams();
+  if(t)p1.set("title",t);
+  if(a)p1.set("author",a);
+  p1.set("limit","8");
+  let docs=await fetchOL(p1);
+
+  // 2) Fallback fuzzy generico (utile per refusi, sottotitoli o piccole differenze)
+  if(!docs.length||!docs.some(d=>d.cover_i)){
+    const p2=new URLSearchParams();
+    p2.set("q",[t,a].filter(Boolean).join(" "));
+    p2.set("limit","10");
+    const fuzzyDocs=await fetchOL(p2);
+    if(fuzzyDocs.length)docs=docs.concat(fuzzyDocs);
+  }
+
+  // 3) Ulteriore fallback solo titolo (se l'autore era impreciso)
+  if((!docs.length||!docs.some(d=>d.cover_i))&&t){
+    const p3=new URLSearchParams();
+    p3.set("q",t);
+    p3.set("limit","10");
+    const titleDocs=await fetchOL(p3);
+    if(titleDocs.length)docs=docs.concat(titleDocs);
+  }
+
+  if(!docs.length)return null;
+  let best=null,bestScore=-1;
+  for(const d of docs){
+    const sc=scoreMatch(d,t,a);
+    if(sc>bestScore){bestScore=sc;best=d;}
+  }
+  return best?{doc:best,score:bestScore}:null;
+}
+
+async function translateToItalian(text){
+  const clean=String(text||"").trim();
+  if(!clean)return "";
+  // Se il testo è già chiaramente in italiano evita chiamate superflue
+  const itWords=(clean.toLowerCase().match(/\b(il|lo|la|gli|le|del|della|dei|degli|delle|che|una|un|con|per|sono|nella|nello|storia|romanzo|vita|libro|autore|suo|sua|questo|questa)\b/g)||[]).length;
+  const enWords=(clean.toLowerCase().match(/\b(the|and|of|to|in|is|that|for|with|as|his|her|was|from|by|story|novel|life|book|author|this|which)\b/g)||[]).length;
+  if(itWords>=3&&itWords>enWords)return clean;
+
+  // MyMemory API accetta blocchi fino a ~450 caratteri per richiesta
+  const chunkText=clean.slice(0,800);
+  const chunks=[];
+  let remaining=chunkText;
+  while(remaining.length>0){
+    if(remaining.length<=450){chunks.push(remaining);break;}
+    let cut=remaining.lastIndexOf(". ",450);
+    if(cut<150)cut=remaining.lastIndexOf(" ",450);
+    if(cut<150)cut=450;
+    chunks.push(remaining.slice(0,cut+1).trim());
+    remaining=remaining.slice(cut+1).trim();
+  }
+
+  try{
+    const translated=[];
+    for(const part of chunks){
+      const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(part)+"&langpair=en|it";
+      const r=await fetch(url);
+      if(!r.ok){translated.push(part);continue;}
+      const data=await r.json();
+      const tr=data&&data.responseData&&data.responseData.translatedText;
+      translated.push(tr?String(tr).trim():part);
+    }
+    return translated.join(" ").trim()||clean;
+  }catch(e){
+    return clean;
+  }
+}
+
+async function fetchBookDetails(title, author, currentId){
+  const t=String(title||"").trim();
+  const a=String(author||"").trim();
+  let summary="";
+  const normSelf=normStr(t);
+  const normAuthor=normStr(a);
+  const candidates=new Map(); // key: normTitle -> {t,a,score,tags:Set}
+  const sourceSubjects=new Set();
+
+  const stopRe=/^(accessible|protected|lending|in library|overdrive|large type|fiction|general|literature|books?|reading|italian|english|french|spanish|novel|romanzi?|letteratura|libro|series|translation|classic|classics|history|biography|memoir|youth|adult|children|young adult|nyt|bestseller|award|winner|ebook|audiobook|hardcover|paperback)$/i;
+
+  const cleanTag=(s)=>{
+    if(typeof s!=="string")return "";
+    const parts=s.split(/--|,|\//);
+    const first=parts[0].trim();
+    if(first.length<4||first.length>30)return "";
+    if(stopRe.test(first))return "";
+    return first.toLowerCase();
+  };
+
+  const addCandidate=(ct,ca,tag,bonus,allowSameAuthor)=>{
+    const nt=normStr(ct);
+    const na=normStr(ca);
+    if(!nt||nt===normSelf||nt.length<2)return;
+    if(!allowSameAuthor&&normAuthor&&na&&na===normAuthor)return;
+    const existing=candidates.get(nt);
+    if(existing){
+      existing.score+=bonus;
+      if(tag)existing.tags.add(tag);
+      return;
+    }
+    const tags=new Set();
+    if(tag)tags.add(tag);
+    candidates.set(nt,{
+      t:String(ct).trim(),
+      a:String(ca||"Autore sconosciuto").trim(),
+      score:bonus,
+      tags
+    });
+  };
+
+  // 1) Recupero descrizione reale e soggetti specifici da Open Library
+  const olRes=await queryOpenLibrary(t,a);
+  if(olRes&&olRes.doc){
+    const doc=olRes.doc;
+    let workSubjects=[];
+    if(doc.key){
+      try{
+        const wr=await fetch("https://openlibrary.org"+doc.key+".json");
+        if(wr.ok){
+          const wd=await wr.json();
+          if(typeof wd.description==="string")summary=wd.description.trim();
+          else if(wd.description&&typeof wd.description.value==="string")summary=wd.description.value.trim();
+          if(Array.isArray(wd.subjects))workSubjects=wd.subjects;
+        }
+      }catch(e){}
+    }
+    [...workSubjects,...(doc.subject||[])].forEach(s=>{
+      const ct=cleanTag(s);
+      if(ct)sourceSubjects.add(ct);
+    });
+  }
+
+  // 2) Arricchimento descrizione e categorie da Google Books (priorità lingua italiana)
+  let gCategories=[];
+  try{
+    const gq=encodeURIComponent([t,a].filter(Boolean).join(" "));
+    const gr=await fetch("https://www.googleapis.com/books/v1/volumes?q="+gq+"&langRestrict=it&maxResults=5");
+    if(gr.ok){
+      const gd=await gr.json();
+      const items=gd&&Array.isArray(gd.items)?gd.items:[];
+      for(const it of items){
+        const vi=it.volumeInfo||{};
+        if(vi.description&&vi.description.length>60){
+          summary=vi.description.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+        }
+        if(Array.isArray(vi.categories)){
+          vi.categories.forEach(c=>{
+            const ct=cleanTag(c);
+            if(ct){
+              sourceSubjects.add(ct);
+              if(!gCategories.includes(ct))gCategories.push(ct);
+            }
+          });
+        }
+      }
+    }
+    if(!summary||!gCategories.length){
+      const gr2=await fetch("https://www.googleapis.com/books/v1/volumes?q="+gq+"&maxResults=6");
+      if(gr2.ok){
+        const gd2=await gr2.json();
+        const items2=gd2&&Array.isArray(gd2.items)?gd2.items:[];
+        for(const it of items2){
+          const vi=it.volumeInfo||{};
+          if(!summary&&vi.description&&vi.description.length>60){
+            summary=vi.description.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+          }
+          if(Array.isArray(vi.categories)){
+            vi.categories.forEach(c=>{
+              const ct=cleanTag(c);
+              if(ct){
+                sourceSubjects.add(ct);
+                if(!gCategories.includes(ct))gCategories.push(ct);
+              }
+            });
+          }
+        }
+      }
+    }
+  }catch(e){}
+
+  // 3) Interrogazione parallela dei top 5 temi su Open Library Subjects
+  const topSubjects=[...sourceSubjects].slice(0,5);
+  await Promise.all(topSubjects.map(async(subj)=>{
+    const slug=subj.replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+    if(!slug)return;
+    try{
+      const sr=await fetch("https://openlibrary.org/subjects/"+slug+".json?limit=25");
+      if(!sr.ok)return;
+      const sd=await sr.json();
+      const works=sd&&Array.isArray(sd.works)?sd.works:[];
+      for(const w of works){
+        if(!w.title)continue;
+        const wa=(w.authors&&w.authors[0]&&w.authors[0].name)||"";
+        addCandidate(w.title,wa,subj,3,false);
+      }
+    }catch(e){}
+  }));
+
+  // 4) Interrogazione parallela su Google Books per categoria (preferenza lingua italiana)
+  const gQueryTags=(gCategories.length?gCategories:topSubjects).slice(0,3);
+  await Promise.all(gQueryTags.map(async(tag)=>{
+    try{
+      const cg=encodeURIComponent('subject:"'+tag+'"');
+      const cr=await fetch("https://www.googleapis.com/books/v1/volumes?q="+cg+"&langRestrict=it&maxResults=12");
+      if(!cr.ok)return;
+      const cd=await cr.json();
+      const cItems=cd&&Array.isArray(cd.items)?cd.items:[];
+      for(const cit of cItems){
+        const cvi=cit.volumeInfo||{};
+        if(cvi.title){
+          addCandidate(cvi.title,(cvi.authors||[])[0]||"Autore sconosciuto",tag,3.5,false);
+        }
+      }
+    }catch(e){}
+  }));
+
+  // 5) Bonus affinità lessicale con la descrizione/titolo del libro
+  const kw=normStr(t+" "+summary).split(" ").filter(w=>w.length>5).slice(0,12);
+  let similar=[...candidates.values()].map(c=>{
+    const nt=normStr(c.t);
+    for(const w of kw){if(nt.includes(w))c.score+=0.6;}
+    const reason=c.tags.size?[...c.tags].slice(0,2).join(", "):"";
+    return {t:c.t,a:c.a,score:c.score,reason};
+  });
+
+  similar.sort((x,y)=>y.score-x.score||x.t.localeCompare(y.t,"it"));
+  similar=similar.slice(0,5);
+
+  // 6) Traduzione automatica in italiano del riassunto se recuperato in lingua straniera
+  if(summary){
+    if(summary.length>760)summary=summary.slice(0,760).replace(/\s+\S*$/,"")+"…";
+    summary=await translateToItalian(summary);
+    summary+="\n\nCommento: \""+t+"\""+(a?" di "+a:"")+" è una lettura consigliata per chi apprezza opere dal forte impatto narrativo e personaggi ben delineati. Ideale per arricchire la propria biblioteca personale con uno stile coinvolgente.";
+  }else{
+    summary="Riassunto non trovato automaticamente in rete per \""+t+"\""+(a?" di "+a:"")+".\n\nCommento: puoi comunque modificare o completare liberamente questo testo direttamente nella scheda del libro. Questo titolo è stato catalogato nella tua biblioteca e resta facilmente consultabile in base al suo stato di lettura e alla valutazione assegnata.";
+  }
+
+  // 7) Fallback finale solo se la rete non ha restituito abbastanza candidati
+  if(similar.length<5){
+    const fallbackPool=[
+      {t:"Il barone rampante",a:"Italo Calvino"},
+      {t:"La coscienza di Zeno",a:"Italo Svevo"},
+      {t:"Il Gattopardo",a:"Giuseppe Tomasi di Lampedusa"},
+      {t:"Se questo è un uomo",a:"Primo Levi"},
+      {t:"Uno, nessuno e centomila",a:"Luigi Pirandello"},
+      {t:"Piranesi",a:"Susanna Clarke"},
+      {t:"L'amica geniale",a:"Elena Ferrante"}
+    ];
+    for(const fp of fallbackPool){
+      if(similar.length>=5)break;
+      const nf=normStr(fp.t);
+      if(nf===normSelf||normStr(fp.a)===normAuthor)continue;
+      if(!similar.some(x=>normStr(x.t)===nf))similar.push({...fp,reason:""});
+    }
+  }
+
+  return {summary,similar:similar.slice(0,5)};
 }
 
 async function lookupBook(title, author, checkSwap){
@@ -532,10 +856,31 @@ async function lookupBook(title, author, checkSwap){
 }
 
 function sortBooks(list,k){
+  const desc=k.endsWith("-desc");
+  const key=desc?k.slice(0,-5):k;
+  const dir=desc?-1:1;
   return list.slice().sort((x,y)=>{
     const a=x[1],b=y[1];
-    if(k==="r")return (b.r||0)-(a.r||0)||a.t.localeCompare(b.t,"it");
-    return (a[k]||"").localeCompare(b[k]||"","it")||a.t.localeCompare(b.t,"it");
+    if(key==="r")return (b.r||0)-(a.r||0)||a.t.localeCompare(b.t,"it");
+    return dir*((a[key]||"").localeCompare(b[key]||"","it")||a.t.localeCompare(b.t,"it"));
+  });
+}
+
+function updateSortHeaders(){
+  const cur=$("o").value;
+  document.querySelectorAll("table.calibre thead th.sortable").forEach(th=>{
+    const key=th.dataset.sort;
+    const ind=th.querySelector(".sort-ind");
+    if(cur===key){
+      th.classList.add("is-sorted");
+      ind.textContent=key==="r"?"↓":"↑";
+    }else if(cur===key+"-desc"){
+      th.classList.add("is-sorted");
+      ind.textContent="↓";
+    }else{
+      th.classList.remove("is-sorted");
+      ind.textContent="";
+    }
   });
 }
 
@@ -633,12 +978,12 @@ function render(){
   renderSection("body-iniziati","cnt-iniziati",iniziati,"Nessun libro iniziato.");
   renderSection("body-daleggere","cnt-daleggere",daleggere,"Nessun libro da leggere.");
   renderSection("body-letti","cnt-letti",letti,"Nessun libro letto.");
+  updateSortHeaders();
 
   $("visCount").textContent=filtered.length+" visibili";
-  $("sampleBtn").hidden=!(ready&&all.length===0);
 
   if(ready){
-    if(!all.length)$("info").textContent="La libreria è vuota: aggiungi il primo libro o carica gli esempi.";
+    if(!all.length)$("info").textContent="La libreria è vuota: aggiungi il primo libro o importa un file.";
     else if(!filtered.length)$("info").textContent="Nessun libro corrisponde ai filtri attivi.";
     else $("info").textContent=all.length+" libri · "+all.filter(([,b])=>b.s==="Letto").length+" letti · salvati in locale";
   }
@@ -736,36 +1081,113 @@ function detail(){
   cl.type="button";
   cl.onclick=()=>{sel=null;render();};
 
+  // Campi automatici: riassunto/commento (~10 righe) e 5 libri simili suggeriti
+  const extra=el("div","",c);
+  extra.className="detail-extra";
+
+  const sumHead=el("div","",extra);
+  sumHead.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px";
+  el("h3","Riassunto e commento",sumHead);
+  const regenBtn=el("button","Rigenera",sumHead);
+  regenBtn.type="button";
+  regenBtn.style.cssText="min-height:28px;padding:0 8px;font-size:11px;border-radius:6px";
+
+  const sumArea=el("textarea","",extra);
+  sumArea.className="detail-summary";
+  sumArea.placeholder="Generazione automatica del riassunto e del commento…";
+  sumArea.value=b.summary||"";
+  sumArea.onchange=()=>{
+    if(books[id]){
+      books[id]={...books[id],summary:sumArea.value};
+      localSave();
+    }
+  };
+
+  el("h3","5 libri simili suggeriti",extra);
+  const simList=el("ul","",extra);
+  simList.className="similar-list";
+  const renderSim=(items)=>{
+    simList.textContent="";
+    if(!items||!items.length){
+      el("li","Ricerca suggerimenti in corso…",simList);
+      return;
+    }
+    items.slice(0,5).forEach(it=>{
+      const li=el("li","",simList);
+      el("strong",it.t,li);
+      el("span"," — "+(it.a||"Autore sconosciuto"),li);
+      if(it.reason){
+        const tag=el("span"," ("+it.reason+")",li);
+        tag.style.cssText="font-size:11px;opacity:.78";
+      }
+    });
+  };
+
+  const loadDetails=async(force)=>{
+    if(!force&&b.summary&&Array.isArray(b.similar)&&b.similar.length){
+      renderSim(b.similar);
+      return;
+    }
+    regenBtn.disabled=true;
+    regenBtn.textContent="Carico…";
+    if(force||!b.summary)sumArea.placeholder="Generazione e traduzione in italiano…";
+    if(force||!Array.isArray(b.similar)||!b.similar.length)renderSim([]);
+    const res=await fetchBookDetails(b.t,b.a,id);
+    if(books[id]){
+      books[id]={...books[id],summary:res.summary,similar:res.similar};
+      localSave();
+    }
+    if(sumArea.isConnected){
+      sumArea.value=res.summary;
+      renderSim(res.similar);
+      regenBtn.disabled=false;
+      regenBtn.textContent="Rigenera";
+    }
+  };
+
+  regenBtn.onclick=()=>loadDetails(true);
+  if(b.similar&&b.similar.length)renderSim(b.similar);
+  if(!b.summary||!b.similar||!b.similar.length)loadDetails(false);
+
+  d.oncancel=e=>{e.preventDefault();sel=null;render();};
   if(!d.open)d.showModal();
 }
-$("d").addEventListener("cancel",()=>{sel=null;});
 
-/* ================= PERSISTENZA LOCALE ================= */
 function localSave(){
-  try{localStorage.setItem(KEY,JSON.stringify(books));}
-  catch(e){$("info").textContent="Impossibile salvare su questo dispositivo.";}
+  try{localStorage.setItem(KEY,JSON.stringify(books));}catch(e){}
 }
 
 function put(id,b){
-  if(b)books[id]=b;else delete books[id];
+  if(!ready)return;
+  if(b)books[id]=b;
+  else{delete books[id];if(sel===id)sel=null;if(editing===id)reset();}
   localSave();
   render();
 }
 
 function reset(){
-  editing=null;rating=0;cover="";
+  editing=null;
+  $("t").value="";
+  $("a").value="";
+  $("s").value="Da leggere";
+  rating=0;
+  cover="";
   updateCoverPreview();
   stars();
-  $("t").value="";$("a").value="";
   $("save").textContent="Aggiungi";
   $("cancel").hidden=true;
 }
+
 $("cancel").onclick=reset;
-$("clearCoverBtn").onclick=()=>{cover="";updateCoverPreview();};
+
+$("clearCoverBtn").onclick=()=>{
+  cover="";
+  updateCoverPreview();
+};
 
 $("findCoverBtn").onclick=async()=>{
   const t=$("t").value.trim(),a=$("a").value.trim();
-  if(!t){$("coverStatus").textContent="Inserisci prima un titolo";$("t").focus();return;}
+  if(!t&&!a){$("coverStatus").textContent="Inserisci prima un titolo o un autore.";return;}
   $("findCoverBtn").disabled=true;
   $("coverStatus").textContent="Ricerca su Open Library…";
   const res=await lookupBook(t,a,true);
@@ -777,43 +1199,43 @@ $("findCoverBtn").onclick=async()=>{
   if(res.c){
     cover=res.c;
     updateCoverPreview();
-    if(res.swapped)$("coverStatus").textContent="Copertina trovata (Titolo/Autore invertiti)";
+    if(res.swapped)$("coverStatus").textContent="Copertina trovata (titolo/autore invertiti corretti)";
   }else{
-    $("coverStatus").textContent="Nessuna copertina trovata";
+    $("coverStatus").textContent="Copertina non trovata.";
   }
 };
 
 $("save").onclick=()=>{
-  const t=$("t").value.trim();
+  const t=$("t").value.trim(),a=$("a").value.trim(),s=$("s").value;
   if(!t){$("t").focus();return;}
-  const id=editing||"b"+Date.now();
-  const isNew=!editing;
-  const bookObj={t,a:$("a").value.trim(),s:$("s").value,r:rating,c:cover};
+  const id=editing||("b"+Date.now());
+  const old=editing?books[id]:null;
+  const bookObj={...(old||{}),t,a,s,c:cover,r:rating};
   put(id,bookObj);
+  const autoSearchCover=!cover;
   reset();
-
-  // Ricerca automatica copertina in background per i nuovi libri senza copertina
-  if(isNew&&!bookObj.c){
-    lookupBook(bookObj.t,bookObj.a,false).then(res=>{
+  if(autoSearchCover){
+    lookupBook(t,a,false).then(res=>{
       if(res.c&&books[id]&&!books[id].c){
         books[id]={...books[id],c:res.c};
         localSave();
         render();
-        $("info").textContent="Copertina trovata automaticamente per \""+books[id].t+"\".";
       }
     });
   }
 };
 
-$("sampleBtn").onclick=()=>{
-  for(let i=0;i<SAMPLES.length;i++){
-    books["s"+Date.now()+"-"+i]={...SAMPLES[i]};
-  }
-  localSave();
-  render();
-};
-
 ["q","f","o"].forEach(i=>$(i).oninput=render);
+
+document.querySelectorAll("table.calibre thead th.sortable").forEach(th=>{
+  th.onclick=()=>{
+    const key=th.dataset.sort;
+    if(key==="r"){$("o").value="r";}
+    else if($("o").value===key){$("o").value=key+"-desc";}
+    else{$("o").value=key;}
+    render();
+  };
+});
 
 function stars(){
   const box=$("st");
@@ -892,21 +1314,19 @@ $("csv").onchange=async()=>{
   const col=(...n)=>head.findIndex(x=>n.includes(x));
   const ct=col("title","titolo"),ca=col("authors","author","autori","autore"),cr=col("rating","valutazione"),cs=col("#letto","letto","#read","read");
   if(ct<0){$("info").textContent="Nel CSV manca la colonna del titolo (title).";return;}
-
   const autoVerify=$("autoVerifyImport").checked;
   const key=(t,a)=>(t+"|"+a).toLowerCase();
   const seen=new Set(Object.values(books).map(b=>key(b.t,b.a)));
-  const validRows=rows.filter(r=>(r[ct]||"").trim());
   let ok=0,skip=0,swappedCount=0,coverCount=0,i=0;
 
-  for(let idx=0;idx<validRows.length;idx++){
-    const r=validRows[idx];
-    let t=(r[ct]||"").trim();
-    let a=ca>=0?(r[ca]||"").trim():"";
-    let c="";
+  for(let idx=0;idx<rows.length;idx++){
+    const r=rows[idx];
+    let t=(r[ct]||"").trim(),a=(r[ca]||"").trim();
+    if(!t)continue;
 
+    let c="";
     if(autoVerify){
-      $("info").textContent="Controllo "+(idx+1)+"/"+validRows.length+"…";
+      $("info").textContent="Importazione CSV "+(idx+1)+"/"+rows.length+"…";
       const res=await lookupBook(t,a,true);
       if(res.swapped){t=res.t;a=res.a;swappedCount++;}
       if(res.c){c=res.c;coverCount++;}
@@ -914,16 +1334,68 @@ $("csv").onchange=async()=>{
 
     if(seen.has(key(t,a))){skip++;continue;}
     seen.add(key(t,a));
-    let n=cr>=0?parseFloat(r[cr])||0:0;if(n>5)n/=2;
-    const rawSt=cs>=0?(r[cs]||"").trim():"";
-    const s=/^(true|yes|si|sì|1|letto)$/i.test(rawSt)?"Letto":"Da leggere";
+    let n=parseFloat(r[cr])||0;if(n>5)n/=2;
+    const s=/^(true|yes|si|sì|1|letto)$/i.test((r[cs]||"").trim())?"Letto":"Da leggere";
     const id="b"+Date.now()+"-"+i++;
-    books[id]={t,a,s,r:Math.max(0,Math.min(5,Math.round(n))),c};
+    books[id]={t,a,s,c,r:Math.max(0,Math.min(5,Math.round(n)))};
     ok++;
   }
   localSave();
   render();
   $("info").textContent="Importati: "+ok+" · doppioni: "+skip+(autoVerify?" · invertiti: "+swappedCount+" · copertine: "+coverCount:"");
+};
+
+/* ================= ESPORTA / IMPORTA DATABASE (JSON) ================= */
+$("exportDbBtn").onclick=()=>{
+  const count=Object.keys(books).length;
+  if(!count){
+    $("info").textContent="Il database è vuoto: nulla da esportare.";
+    return;
+  }
+  try{
+    const blob=new Blob([JSON.stringify(books,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    const date=new Date().toISOString().slice(0,10);
+    a.href=url;
+    a.download="biblioteca-backup-"+date+".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    $("info").textContent="Backup esportato ("+count+" libri).";
+  }catch(e){
+    $("info").textContent="Impossibile esportare il database.";
+  }
+};
+
+$("importDb").onchange=async()=>{
+  const f=$("importDb").files[0];
+  $("importDb").value="";
+  if(!f)return;
+  try{
+    const raw=await f.text();
+    const parsed=JSON.parse(raw);
+    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)){
+      $("info").textContent="File JSON non valido per questo database.";
+      return;
+    }
+    const entries=Object.entries(parsed).filter(([,v])=>v&&typeof v==="object"&&typeof v.t==="string"&&v.t.trim());
+    if(!entries.length){
+      $("info").textContent="Nessun libro valido trovato nel backup.";
+      return;
+    }
+    books=Object.fromEntries(entries);
+    sel=null;
+    editing=null;
+    armed=null;
+    reset();
+    localSave();
+    render();
+    $("info").textContent="Database importato: "+entries.length+" libri.";
+  }catch(e){
+    $("info").textContent="Errore durante l'importazione del database JSON.";
+  }
 };
 
 /* ================= VERIFICA E CERCA COPERTINE SU CATALOGO ================= */
@@ -983,7 +1455,7 @@ $("resetDbBtn").onclick=()=>{
   reset();
   try{localStorage.removeItem(KEY);}catch(e){}
   render();
-  $("info").textContent="Database resettato. Aggiungi un nuovo libro o clicca 'Carica esempi'.";
+  $("info").textContent="Database resettato. Aggiungi un nuovo libro o importa un backup.";
 };
 
 $("verifyBtn").onclick=async()=>{
