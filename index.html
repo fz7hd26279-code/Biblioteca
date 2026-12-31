@@ -808,25 +808,6 @@ async function fetchBookDetails(title, author, currentId){
     summary="Riassunto non trovato automaticamente in rete per \""+t+"\""+(a?" di "+a:"")+".\n\nCommento: puoi comunque modificare o completare liberamente questo testo direttamente nella scheda del libro. Questo titolo è stato catalogato nella tua biblioteca e resta facilmente consultabile in base al suo stato di lettura e alla valutazione assegnata.";
   }
 
-  // 7) Fallback finale solo se la rete non ha restituito abbastanza candidati
-  if(similar.length<5){
-    const fallbackPool=[
-      {t:"Il barone rampante",a:"Italo Calvino"},
-      {t:"La coscienza di Zeno",a:"Italo Svevo"},
-      {t:"Il Gattopardo",a:"Giuseppe Tomasi di Lampedusa"},
-      {t:"Se questo è un uomo",a:"Primo Levi"},
-      {t:"Uno, nessuno e centomila",a:"Luigi Pirandello"},
-      {t:"Piranesi",a:"Susanna Clarke"},
-      {t:"L'amica geniale",a:"Elena Ferrante"}
-    ];
-    for(const fp of fallbackPool){
-      if(similar.length>=5)break;
-      const nf=normStr(fp.t);
-      if(nf===normSelf||normStr(fp.a)===normAuthor)continue;
-      if(!similar.some(x=>normStr(x.t)===nf))similar.push({...fp,reason:""});
-    }
-  }
-
   return {summary,similar:similar.slice(0,5)};
 }
 
@@ -1109,7 +1090,6 @@ function detail(){
   const renderSim=(items)=>{
     simList.textContent="";
     if(!items||!items.length){
-      el("li","Ricerca suggerimenti in corso…",simList);
       return;
     }
     items.slice(0,5).forEach(it=>{
