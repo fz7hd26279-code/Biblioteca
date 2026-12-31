@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La mia biblioteca — Tabella Calibre (iPad Portrait)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f7;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --fg:#0f172a;
+  --mut:#5b6578;
+  --line:#cbd5e1;
+  --line-soft:#e2e8f0;
+  --acc:#2563eb;
+  --acc-soft:rgba(37,99,235,.1);
+  --on:#ffffff;
+  --warn:#d97706;
+  --ok:#15803d;
+  --danger:#dc2626;
+  --head-bg:#e8edf5;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0d1117;
+  --surface:#161b22;
+  --surface-2:#1c222b;
+  --fg:#e6edf3;
+  --mut:#8b949e;
+  --line:#30363d;
+  --line-soft:#21262d;
+  --acc:#58a6ff;
+  --acc-soft:rgba(88,166,255,.14);
+  --on:#09101a;
+  --warn:#e3b341;
+  --ok:#3fb950;
+  --danger:#f85149;
+  --head-bg:#1f2630;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1117;
+    --surface:#161b22;
+    --surface-2:#1c222b;
+    --fg:#e6edf3;
+    --mut:#8b949e;
+    --line:#30363d;
+    --line-soft:#21262d;
+    --acc:#58a6ff;
+    --acc-soft:rgba(88,166,255,.14);
+    --on:#09101a;
+    --warn:#e3b341;
+    --ok:#3fb950;
+    --danger:#f85149;
+    --head-bg:#1f2630;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0) 0 calc(env(safe-area-inset-bottom,0) + 28px)}
+.app{max-width:1024px;margin:0 auto;padding:12px 14px}
+
+/* Top bar Calibre */
+.topbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;margin-bottom:10px;
+}
+.brand{display:flex;flex-direction:column;gap:2px;margin-right:auto;min-width:180px}
+.brand h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.brand .info{font-size:12px;color:var(--mut)}
+.toolbar-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* Opzione controllo automatico importazione */
+.import-opt{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:600;color:var(--mut);
+  padding:0 10px;min-height:44px;border-radius:8px;
+  background:var(--surface-2);border:1px solid var(--line);cursor:pointer;
+}
+.import-opt input{min-height:18px;width:18px;margin:0;accent-color:var(--acc)}
+
+/* Form aggiunta/modifica */
+.editor{
+  display:grid;
+  grid-template-columns:minmax(180px,1.5fr) minmax(150px,1.2fr) minmax(128px,.9fr) auto auto;
+  gap:8px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;margin-bottom:10px;
+}
+.editor-cover-row{
+  grid-column:1 / -1;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding-top:6px;border-top:1px solid var(--line-soft);
+}
+.thumb-preview{
+  width:34px;height:50px;object-fit:cover;border-radius:4px;
+  border:1px solid var(--line);background:var(--surface-2);flex:none;
+}
+.stars-input{display:inline-flex;align-items:center;gap:1px;min-height:44px;padding:0 4px}
+.stars-input button{
+  background:none;border:0;color:#e8a317;font-size:20px;line-height:1;
+  min-width:30px;min-height:44px;padding:0;cursor:pointer;border-radius:6px;
+}
+.stars-input button:hover{background:var(--surface-2)}
+
+/* Barra filtri */
+.filters{
+  display:grid;
+  grid-template-columns:minmax(180px,1.7fr) repeat(2,minmax(126px,.85fr)) auto;
+  gap:8px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:8px 12px;margin-bottom:14px;
+}
+.filter-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-count{
+  font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:600;
+  padding:4px 8px;border-radius:999px;background:var(--acc-soft);color:var(--acc);
+  white-space:nowrap;
+}
+
+input,select,button,label.btn{
+  font:inherit;color:var(--fg);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:8px;
+  min-height:44px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;
+}
+input,select{justify-content:flex-start;min-width:0}
+input::placeholder{color:var(--mut)}
+button,label.btn{font-weight:600;font-size:13px;cursor:pointer;user-select:none}
+button:hover,label.btn:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button.danger{color:var(--danger)}
+button.armed{background:var(--danger);border-color:var(--danger);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* Sezioni */
+.section{margin-bottom:16px}
+.section[hidden]{display:none}
+.sec-head{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;
+  background:var(--head-bg);
+  border:1px solid var(--line);border-bottom:0;
+  border-radius:10px 10px 0 0;
+  font-size:13px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.sec-iniziati .dot{background:var(--warn)}
+.sec-daleggere .dot{background:var(--acc)}
+.sec-letti .dot{background:var(--ok)}
+.sec-count{
+  margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;
+  padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);
+  color:var(--mut);
+}
+
+/* Tabella Calibre ottimizzata per iPad verticale con miniatura accanto al titolo */
+.table-wrap{
+  background:var(--surface);border:1px solid var(--line);border-radius:0 0 10px 10px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+table.calibre{
+  width:100%;border-collapse:collapse;table-layout:fixed;
+}
+table.calibre thead th{
+  position:sticky;top:0;z-index:1;
+  background:var(--surface-2);color:var(--mut);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+table.calibre tbody td{
+  padding:7px 10px;border-bottom:1px solid var(--line-soft);
+  vertical-align:middle;overflow:hidden;text-overflow:ellipsis;
+}
+table.calibre tbody tr:last-child td{border-bottom:0}
+table.calibre tbody tr:hover{background:var(--surface-2)}
+table.calibre tbody tr.is-selected{background:var(--acc-soft)}
+
+.col-title{width:36%}
+.col-author{width:20%}
+.col-status{width:14%}
+.col-rating{width:13%}
+.col-actions{width:17%;text-align:right!important}
+
+.title-cell{
+  display:flex;align-items:center;gap:9px;min-width:0;
+}
+.row-cover{
+  width:30px;height:44px;border-radius:4px;object-fit:cover;flex:none;
+  border:1px solid var(--line);background:var(--surface-2);
+  box-shadow:0 2px 5px rgba(15,23,42,.12);
+}
+.row-cover-ph{
+  width:30px;height:44px;border-radius:4px;flex:none;
+  border:1px solid var(--line);background:var(--acc-soft);color:var(--acc);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  box-shadow:0 1px 3px rgba(15,23,42,.08);
+}
+
+.title-btn{
+  background:none;border:0;padding:0;min-height:36px;flex:1;min-width:0;
+  justify-content:flex-start;text-align:left;font-weight:700;font-size:14px;
+  color:var(--fg);overflow:hidden;text-overflow:ellipsis;
+}
+.title-btn:hover{color:var(--acc)}
+.author-cell{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.row-status{
+  width:100%;min-height:36px;padding:0 6px;font-size:12px;font-weight:600;
+  border-radius:6px;background:var(--surface);
+}
+.row-stars{display:inline-flex;align-items:center;gap:0}
+.row-stars button{
+  background:none;border:0;padding:0;min-width:22px;min-height:34px;
+  font-size:14px;color:#e8a317;border-radius:4px;
+}
+.row-stars button:hover{background:var(--surface-2)}
+
+.row-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px}
+.row-actions button{min-height:34px;padding:0 8px;font-size:12px;border-radius:6px}
+
+.empty-row td{
+  text-align:center!important;color:var(--mut);font-style:italic;
+  padding:16px 12px!important;
+}
+
+/* Dialog dettagli / correzioni */
+dialog{padding:0;border:0;background:none;width:min(540px,94vw)}
+dialog::backdrop{background:rgba(2,6,23,.65);backdrop-filter:blur(4px)}
+dialog article{
+  background:var(--surface);color:var(--fg);border:1px solid var(--line);
+  border-radius:14px;padding:20px;overflow-wrap:anywhere;
+}
+.detail-grid{display:flex;gap:16px;align-items:flex-start}
+.detail-cover{
+  width:104px;height:156px;object-fit:cover;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface-2);flex:none;
+}
+.detail-placeholder{
+  width:104px;height:156px;border-radius:8px;border:1px dashed var(--line);
+  background:var(--surface-2);color:var(--mut);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:11px;padding:8px;flex:none;
+}
+.detail-meta{flex:1;min-width:0}
+dialog h2{margin:0 0 4px;font-size:19px;font-weight:800}
+dialog p{margin:0 0 12px;color:var(--mut);font-size:13px}
+.dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fx-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.fx-item input{min-height:20px;width:20px;margin-top:2px}
+
+/* Ottimizzazione specifica iPad Portrait (768px - 860px) */
+@media (max-width:860px){
+  .editor{grid-template-columns:1fr 1fr}
+  .editor .stars-input{grid-column:1 / span 2;justify-content:flex-start}
+  .editor .editor-btns{grid-column:1 / -1;display:flex;gap:8px;justify-content:flex-end}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .filter-meta{grid-column:1 / -1;justify-content:space-between}
+  table.calibre{min-width:0}
+  .col-title{width:36%}
+  .col-author{width:20%}
+  .col-status{width:14%}
+  .col-rating{width:13%}
+  .col-actions{width:17%}
+  table.calibre thead th,table.calibre tbody td{padding:7px 7px}
+  .row-stars button{min-width:19px;font-size:13px}
+  .row-actions button{padding:0 6px;font-size:11px}
+}
+@media (max-width:600px){
+  .editor{grid-template-columns:1fr}
+  .editor .stars-input{grid-column:auto}
+  .filters{grid-template-columns:1fr}
+  table.calibre{min-width:640px}
+  .detail-grid{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>La mia biblioteca</h1>
+      <div class="info" id="info">Caricamento…</div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" id="sampleBtn" hidden>Carica esempi</button>
+      <label class="import-opt" title="Controlla Titolo/Autore invertiti e cerca la copertina su Open Library durante l'importazione">
+        <input type="checkbox" id="autoVerifyImport" checked>
+        Auto-verifica e copertine
+      </label>
+      <label class="btn">Importa file<input type="file" id="imp" multiple hidden></label>
+      <label class="btn">Importa CSV<input type="file" id="csv" accept=".csv,text/csv" hidden></label>
+      <button type="button" id="fetchAllCoversBtn">Cerca tutte le copertine</button>
+      <button type="button" id="verifyBtn">Verifica e cerca copertine</button>
+      <button type="button" class="danger" id="resetDbBtn">Reset database</button>
+      <button type="button" id="themeBtn" aria-label="Cambia tema">Tema: Auto</button>
+    </div>
+  </header>
+
+  <section class="editor" aria-label="Aggiungi o modifica libro">
+    <input id="t" placeholder="Titolo del libro">
+    <input id="a" placeholder="Autore">
+    <select id="s" aria-label="Stato iniziale"></select>
+    <div class="stars-input" id="st" aria-label="Valutazione"></div>
+    <div class="editor-btns">
+      <button type="button" class="pri" id="save" disabled>Aggiungi</button>
+      <button type="button" id="cancel" hidden>Annulla</button>
+    </div>
+    <div class="editor-cover-row">
+      <button type="button" id="findCoverBtn">Cerca copertina</button>
+      <img id="coverPreview" class="thumb-preview" alt="Anteprima copertina" hidden>
+      <button type="button" id="clearCoverBtn" hidden>Rimuovi copertina</button>
+      <span id="coverStatus" style="font-size:12px;color:var(--mut)"></span>
+    </div>
+  </section>
+
+  <section class="filters" aria-label="Ricerca, filtro e ordinamento">
+    <input id="q" type="search" placeholder="Cerca titolo o autore…">
+    <select id="f" aria-label="Filtra per stato">
+      <option value="">Tutti gli stati</option>
+    </select>
+    <select id="o" aria-label="Ordina per">
+      <option value="t">Ordina: Titolo</option>
+      <option value="a">Ordina: Autore</option>
+      <option value="r">Ordina: Valutazione</option>
+    </select>
+    <div class="filter-meta">
+      <span class="pill-count" id="visCount">0 visibili</span>
+    </div>
+  </section>
+
+  <main id="catalog">
+    <section class="section sec-iniziati" data-section="Iniziato">
+      <div class="sec-head"><span class="dot"></span><span>Iniziati</span><span class="sec-count" id="cnt-iniziati">0</span></div>
+      <div class="table-wrap">
+        <table class="calibre">
+          <colgroup><col class="col-title"><col class="col-author"><col class="col-status"><col class="col-rating"><col class="col-actions"></colgroup>
+          <thead><tr><th>Titolo</th><th>Autore</th><th>Stato</th><th>Valutazione</th><th class="col-actions">Azioni</th></tr></thead>
+          <tbody id="body-iniziati"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section sec-daleggere" data-section="Da leggere">
+      <div class="sec-head"><span class="dot"></span><span>Da leggere</span><span class="sec-count" id="cnt-daleggere">0</span></div>
+      <div class="table-wrap">
+        <table class="calibre">
+          <colgroup><col class="col-title"><col class="col-author"><col class="col-status"><col class="col-rating"><col class="col-actions"></colgroup>
+          <thead><tr><th>Titolo</th><th>Autore</th><th>Stato</th><th>Valutazione</th><th class="col-actions">Azioni</th></tr></thead>
+          <tbody id="body-daleggere"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section sec-letti" data-section="Letto">
+      <div class="sec-head"><span class="dot"></span><span>Letti</span><span class="sec-count" id="cnt-letti">0</span></div>
+      <div class="table-wrap">
+        <table class="calibre">
+          <colgroup><col class="col-title"><col class="col-author"><col class="col-status"><col class="col-rating"><col class="col-actions"></colgroup>
+          <thead><tr><th>Titolo</th><th>Autore</th><th>Stato</th><th>Valutazione</th><th class="col-actions">Azioni</th></tr></thead>
+          <tbody id="body-letti"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="d"></dialog>
+  <dialog id="fx"></dialog>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ST=["Da leggere","Iniziato","Letto"];
+const KEY="biblioteca", THEME_KEY="biblioteca_tema";
+const SAMPLES=[
+  {t:"Il barone rampante",a:"Italo Calvino",s:"Iniziato",c:"",r:5},
+  {t:"La coscienza di Zeno",a:"Italo Svevo",s:"Iniziato",c:"",r:4},
+  {t:"Piranesi",a:"Susanna Clarke",s:"Da leggere",c:"",r:0},
+  {t:"L'amica geniale",a:"Elena Ferrante",s:"Da leggere",c:"",r:5},
+  {t:"Le città invisibili",a:"Italo Calvino",s:"Letto",c:"",r:5},
+  {t:"Se questo è un uomo",a:"Primo Levi",s:"Letto",c:"",r:5}
+];
+
+let books={}, sel=null, editing=null, armed=null, rating=0, cover="";
+let ready=false, themeMode="auto";
+
+ST.forEach(x=>{$("s").add(new Option(x));$("f").add(new Option(x));});
+
+function applyTheme(mode){
+  themeMode=mode;
+  if(mode==="auto")document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme",mode);
+  $("themeBtn").textContent="Tema: "+(mode==="auto"?"Auto":mode==="dark"?"Scuro":"Chiaro");
+  try{localStorage.setItem(THEME_KEY,mode);}catch(e){}
+}
+$("themeBtn").onclick=()=>{
+  const next=themeMode==="auto"?"dark":themeMode==="dark"?"light":"auto";
+  applyTheme(next);
+};
+try{
+  const savedTheme=localStorage.getItem(THEME_KEY);
+  if(savedTheme==="dark"||savedTheme==="light"||savedTheme==="auto")applyTheme(savedTheme);
+  else applyTheme("auto");
+}catch(e){applyTheme("auto");}
+
+function el(tag,text,parent){
+  const e=document.createElement(tag);
+  if(text!==undefined&&text!==null)e.textContent=text;
+  if(parent)parent.append(e);
+  return e;
+}
+
+function initialsOf(title){
+  const words=String(title||"").trim().split(/\s+/).filter(Boolean);
+  if(!words.length)return "LB";
+  if(words.length===1)return words[0].slice(0,2).toUpperCase();
+  return (words[0][0]+words[1][0]).toUpperCase();
+}
+
+function createRowCover(b){
+  if(b.c){
+    const img=document.createElement("img");
+    img.src=b.c;
+    img.alt="Copertina di "+b.t;
+    img.className="row-cover";
+    img.loading="lazy";
+    img.onerror=()=>{
+      const ph=document.createElement("span");
+      ph.className="row-cover-ph";
+      ph.textContent=initialsOf(b.t);
+      img.replaceWith(ph);
+    };
+    return img;
+  }
+  const ph=document.createElement("span");
+  ph.className="row-cover-ph";
+  ph.textContent=initialsOf(b.t);
+  return ph;
+}
+
+function updateCoverPreview(){
+  const img=$("coverPreview");
+  const clr=$("clearCoverBtn");
+  const st=$("coverStatus");
+  if(cover){
+    img.src=cover;
+    img.hidden=false;
+    clr.hidden=false;
+    st.textContent="Copertina associata";
+  }else{
+    img.removeAttribute("src");
+    img.hidden=true;
+    clr.hidden=true;
+    st.textContent="";
+  }
+}
+
+function normStr(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").trim();
+}
+
+function scoreMatch(doc,qTitle,qAuthor){
+  let score=0;
+  const dt=normStr(doc.title||"");
+  const da=normStr((doc.author_name||[]).join(" "));
+  const nt=normStr(qTitle);
+  const na=normStr(qAuthor);
+  if(nt&&dt){
+    if(dt===nt)score+=5;
+    else if(dt.includes(nt)||nt.includes(dt))score+=3;
+  }
+  if(na&&da){
+    if(da.includes(na)||na.includes(da))score+=4;
+  }
+  if(doc.cover_i)score+=1;
+  return score;
+}
+
+async function queryOpenLibrary(title, author){
+  try{
+    const params=new URLSearchParams();
+    if(title)params.set("title",title);
+    if(author)params.set("author",author);
+    params.set("limit","3");
+    const r=await fetch("https://openlibrary.org/search.json?"+params.toString());
+    if(!r.ok)return null;
+    const data=await r.json();
+    const docs=data&&Array.isArray(data.docs)?data.docs:[];
+    if(!docs.length)return null;
+    let best=null,bestScore=-1;
+    for(const d of docs){
+      const sc=scoreMatch(d,title,author);
+      if(sc>bestScore){bestScore=sc;best=d;}
+    }
+    return best?{doc:best,score:bestScore}:null;
+  }catch(e){
+    return null;
+  }
+}
+
+async function lookupBook(title, author, checkSwap){
+  const t=String(title||"").trim();
+  const a=String(author||"").trim();
+  const out={t,a,c:"",swapped:false};
+  if(!t&&!a)return out;
+
+  const direct=await queryOpenLibrary(t,a);
+  let best=direct;
+
+  if(checkSwap&&t&&a){
+    const swapped=await queryOpenLibrary(a,t);
+    if(swapped&&(!direct||swapped.score>direct.score+1)){
+      best=swapped;
+      out.t=a;
+      out.a=t;
+      out.swapped=true;
+    }
+  }
+
+  if(best&&best.doc&&best.doc.cover_i){
+    out.c="https://covers.openlibrary.org/b/id/"+best.doc.cover_i+"-M.jpg";
+  }
+  return out;
+}
+
+function sortBooks(list,k){
+  return list.slice().sort((x,y)=>{
+    const a=x[1],b=y[1];
+    if(k==="r")return (b.r||0)-(a.r||0)||a.t.localeCompare(b.t,"it");
+    return (a[k]||"").localeCompare(b[k]||"","it")||a.t.localeCompare(b.t,"it");
+  });
+}
+
+function renderSection(tbodyId,countId,items,emptyText){
+  const tb=$(tbodyId);
+  tb.textContent="";
+  $(countId).textContent=String(items.length);
+  if(!items.length){
+    const tr=el("tr","",tb);
+    const td=el("td",emptyText,tr);
+    td.colSpan=5;
+    tr.className="empty-row";
+    return;
+  }
+  for(const [id,b] of items){
+    const tr=el("tr","",tb);
+    if(sel===id)tr.classList.add("is-selected");
+
+    const tdTitle=el("td","",tr);
+    const titleWrap=el("div","",tdTitle);
+    titleWrap.className="title-cell";
+    titleWrap.append(createRowCover(b));
+    const tBtn=el("button",b.t,titleWrap);
+    tBtn.type="button";
+    tBtn.className="title-btn";
+    tBtn.title=b.t;
+    tBtn.onclick=()=>{sel=id;armed=null;render();};
+
+    const tdAuthor=el("td",b.a||"—",tr);
+    tdAuthor.className="author-cell";
+    tdAuthor.title=b.a||"";
+
+    const tdStatus=el("td","",tr);
+    const selSt=el("select","",tdStatus);
+    selSt.className="row-status";
+    selSt.setAttribute("aria-label","Stato di "+b.t);
+    ST.forEach(x=>selSt.add(new Option(x)));
+    selSt.value=b.s;
+    selSt.onchange=()=>put(id,{...b,s:selSt.value});
+
+    const tdRating=el("td","",tr);
+    const rt=el("div","",tdRating);
+    rt.className="row-stars";
+    for(let i=1;i<=5;i++){
+      const sb=el("button",i<=(b.r||0)?"★":"☆",rt);
+      sb.type="button";
+      sb.setAttribute("aria-label",i+" stelle per "+b.t);
+      sb.onclick=()=>put(id,{...b,r:b.r===i?0:i});
+    }
+
+    const tdAct=el("td","",tr);
+    const act=el("div","",tdAct);
+    act.className="row-actions";
+    const editBtn=el("button","Modifica",act);
+    editBtn.type="button";
+    editBtn.onclick=()=>startEdit(id,b);
+
+    const delBtn=el("button",armed===id?"Confermi?":"Elimina",act);
+    delBtn.type="button";
+    delBtn.className=armed===id?"armed":"danger";
+    delBtn.onclick=()=>{
+      if(armed===id){armed=null;put(id,null);}
+      else{armed=id;render();}
+    };
+  }
+}
+
+function render(){
+  for(const [i,b] of Object.entries(books)){
+    if(b.s==="In lettura")books[i]={...b,s:"Iniziato"};
+  }
+  const q=$("q").value.trim().toLowerCase();
+  const f=$("f").value;
+  const k=$("o").value;
+  const all=Object.entries(books);
+
+  const filtered=all.filter(([,b])=>{
+    if(f&&b.s!==f)return false;
+    if(q&&!(b.t+" "+(b.a||"")).toLowerCase().includes(q))return false;
+    return true;
+  });
+
+  const sorted=sortBooks(filtered,k);
+  const iniziati=sorted.filter(([,b])=>b.s==="Iniziato");
+  const daleggere=sorted.filter(([,b])=>b.s==="Da leggere");
+  const letti=sorted.filter(([,b])=>b.s==="Letto");
+
+  // Comportamento esclusivo: mostra solo la sezione filtrata
+  const secs=document.querySelectorAll("#catalog .section");
+  secs.forEach(sec=>{
+    const st=sec.dataset.section;
+    sec.hidden=Boolean(f&&f!==st);
+  });
+
+  renderSection("body-iniziati","cnt-iniziati",iniziati,"Nessun libro iniziato.");
+  renderSection("body-daleggere","cnt-daleggere",daleggere,"Nessun libro da leggere.");
+  renderSection("body-letti","cnt-letti",letti,"Nessun libro letto.");
+
+  $("visCount").textContent=filtered.length+" visibili";
+  $("sampleBtn").hidden=!(ready&&all.length===0);
+
+  if(ready){
+    if(!all.length)$("info").textContent="La libreria è vuota: aggiungi il primo libro o carica gli esempi.";
+    else if(!filtered.length)$("info").textContent="Nessun libro corrisponde ai filtri attivi.";
+    else $("info").textContent=all.length+" libri · "+all.filter(([,b])=>b.s==="Letto").length+" letti · salvati in locale";
+  }
+  detail();
+}
+
+function startEdit(id,b){
+  editing=id;
+  $("t").value=b.t;
+  $("a").value=b.a||"";
+  $("s").value=b.s;
+  rating=b.r||0;
+  cover=b.c||"";
+  updateCoverPreview();
+  stars();
+  $("save").textContent="Salva";
+  $("cancel").hidden=false;
+  sel=null;
+  render();
+  $("t").focus();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ================= SCHEDA DETTAGLIO (CON COPERTINA) ================= */
+function detail(){
+  const d=$("d"),b=books[sel],id=sel;
+  d.textContent="";
+  if(!b){sel=null;if(d.open)d.close();return;}
+
+  const c=el("article","",d);
+  const grid=el("div","",c);
+  grid.className="detail-grid";
+
+  if(b.c){
+    const img=el("img","",grid);
+    img.src=b.c;
+    img.alt="Copertina di "+b.t;
+    img.className="detail-cover";
+    img.onerror=()=>{
+      const ph=el("div","Copertina non disponibile");
+      ph.className="detail-placeholder";
+      img.replaceWith(ph);
+    };
+  }else{
+    const ph=el("div","Nessuna copertina",grid);
+    ph.className="detail-placeholder";
+  }
+
+  const meta=el("div","",grid);
+  meta.className="detail-meta";
+  el("h2",b.t,meta);
+  el("p",(b.a||"Autore sconosciuto")+" · "+(b.r?"★".repeat(b.r)+"☆".repeat(5-b.r):"Non valutato"),meta);
+  const s=el("select","",meta);
+  ST.forEach(x=>s.add(new Option(x)));
+  s.value=b.s;
+  s.onchange=()=>put(id,{...b,s:s.value});
+
+  const extraRow=el("div","",c);
+  extraRow.className="dlg-row";
+
+  const covBtn=el("button","Cerca/Aggiorna copertina",extraRow);
+  covBtn.type="button";
+  covBtn.onclick=async()=>{
+    covBtn.disabled=true;
+    covBtn.textContent="Ricerca…";
+    const res=await lookupBook(b.t,b.a,false);
+    covBtn.disabled=false;
+    if(res.c){
+      put(id,{...b,c:res.c});
+      $("info").textContent="Copertina aggiornata per \""+b.t+"\".";
+    }else{
+      covBtn.textContent="Non trovata";
+      setTimeout(()=>{if(covBtn.isConnected)covBtn.textContent="Cerca/Aggiorna copertina";},1800);
+    }
+  };
+
+  const swapBtn=el("button","Inverti Titolo/Autore",extraRow);
+  swapBtn.type="button";
+  swapBtn.onclick=()=>{
+    put(id,{...b,t:b.a||b.t,a:b.t});
+  };
+
+  const row=el("div","",c);
+  row.className="dlg-row";
+  const ed=el("button","Modifica",row);
+  ed.type="button";
+  ed.onclick=()=>startEdit(id,b);
+
+  const rm=el("button",armed===id?"Confermi?":"Elimina",row);
+  rm.type="button";
+  rm.className=armed===id?"armed":"danger";
+  rm.onclick=()=>{if(armed===id){armed=null;put(id,null);}else{armed=id;render();}};
+
+  const cl=el("button","Chiudi",row);
+  cl.type="button";
+  cl.onclick=()=>{sel=null;render();};
+
+  if(!d.open)d.showModal();
+}
+$("d").addEventListener("cancel",()=>{sel=null;});
+
+/* ================= PERSISTENZA LOCALE ================= */
+function localSave(){
+  try{localStorage.setItem(KEY,JSON.stringify(books));}
+  catch(e){$("info").textContent="Impossibile salvare su questo dispositivo.";}
+}
+
+function put(id,b){
+  if(b)books[id]=b;else delete books[id];
+  localSave();
+  render();
+}
+
+function reset(){
+  editing=null;rating=0;cover="";
+  updateCoverPreview();
+  stars();
+  $("t").value="";$("a").value="";
+  $("save").textContent="Aggiungi";
+  $("cancel").hidden=true;
+}
+$("cancel").onclick=reset;
+$("clearCoverBtn").onclick=()=>{cover="";updateCoverPreview();};
+
+$("findCoverBtn").onclick=async()=>{
+  const t=$("t").value.trim(),a=$("a").value.trim();
+  if(!t){$("coverStatus").textContent="Inserisci prima un titolo";$("t").focus();return;}
+  $("findCoverBtn").disabled=true;
+  $("coverStatus").textContent="Ricerca su Open Library…";
+  const res=await lookupBook(t,a,true);
+  $("findCoverBtn").disabled=false;
+  if(res.swapped){
+    $("t").value=res.t;
+    $("a").value=res.a;
+  }
+  if(res.c){
+    cover=res.c;
+    updateCoverPreview();
+    if(res.swapped)$("coverStatus").textContent="Copertina trovata (Titolo/Autore invertiti)";
+  }else{
+    $("coverStatus").textContent="Nessuna copertina trovata";
+  }
+};
+
+$("save").onclick=()=>{
+  const t=$("t").value.trim();
+  if(!t){$("t").focus();return;}
+  const id=editing||"b"+Date.now();
+  const isNew=!editing;
+  const bookObj={t,a:$("a").value.trim(),s:$("s").value,r:rating,c:cover};
+  put(id,bookObj);
+  reset();
+
+  // Ricerca automatica copertina in background per i nuovi libri senza copertina
+  if(isNew&&!bookObj.c){
+    lookupBook(bookObj.t,bookObj.a,false).then(res=>{
+      if(res.c&&books[id]&&!books[id].c){
+        books[id]={...books[id],c:res.c};
+        localSave();
+        render();
+        $("info").textContent="Copertina trovata automaticamente per \""+books[id].t+"\".";
+      }
+    });
+  }
+};
+
+$("sampleBtn").onclick=()=>{
+  for(let i=0;i<SAMPLES.length;i++){
+    books["s"+Date.now()+"-"+i]={...SAMPLES[i]};
+  }
+  localSave();
+  render();
+};
+
+["q","f","o"].forEach(i=>$(i).oninput=render);
+
+function stars(){
+  const box=$("st");
+  box.textContent="";
+  for(let i=1;i<=5;i++){
+    const sb=el("button",i<=rating?"★":"☆",box);
+    sb.type="button";
+    sb.setAttribute("aria-label",i+" stelle");
+    sb.onclick=()=>{rating=rating===i?0:i;stars();};
+  }
+}
+stars();
+
+/* ================= IMPORTAZIONE FILE EBOOK ================= */
+$("imp").onchange=async()=>{
+  const files=[...$("imp").files];$("imp").value="";
+  if(!ready||!files.length)return;
+  const autoVerify=$("autoVerifyImport").checked;
+  const key=(t,a)=>(t+"|"+a).toLowerCase();
+  const seen=new Set(Object.values(books).map(b=>key(b.t,b.a)));
+  let ok=0,skip=0,swappedCount=0,coverCount=0,i=0;
+
+  for(let idx=0;idx<files.length;idx++){
+    const f=files[idx];
+    const m=f.name.match(/^(.*)\.(epub|pdf|mobi|azw3?)$/i);
+    if(!m){skip++;continue;}
+    const parts=m[1].replace(/_/g," ").split(" - ");
+    let a=parts.length>1?parts.shift().trim():"";
+    let t=parts.join(" - ").trim();
+    if(!t){skip++;continue;}
+
+    let c="";
+    if(autoVerify){
+      $("info").textContent="Controllo "+(idx+1)+"/"+files.length+"…";
+      const res=await lookupBook(t,a,true);
+      if(res.swapped){t=res.t;a=res.a;swappedCount++;}
+      if(res.c){c=res.c;coverCount++;}
+    }
+
+    if(seen.has(key(t,a))){skip++;continue;}
+    seen.add(key(t,a));
+    const id="b"+Date.now()+"-"+i++;
+    books[id]={t,a,s:"Da leggere",r:0,c};
+    ok++;
+  }
+  localSave();
+  render();
+  $("info").textContent="Importati: "+ok+" · ignorati: "+skip+(autoVerify?" · invertiti: "+swappedCount+" · copertine: "+coverCount:"");
+};
+
+/* ================= IMPORTAZIONE CSV ================= */
+function parseCSV(s){
+  s=s.replace(/^\uFEFF/,"");
+  const h=s.split("\n")[0]||"";
+  const sep=h.split(";").length>h.split(",").length?";":",";
+  const rows=[[""]];let q=false;
+  for(let i=0;i<s.length;i++){
+    const c=s[i],r=rows[rows.length-1];
+    if(q){
+      if(c!=='"')r[r.length-1]+=c;
+      else if(s[i+1]==='"'){r[r.length-1]+=c;i++;}
+      else q=false;
+    }else if(c==='"')q=true;
+    else if(c===sep)r.push("");
+    else if(c==="\n")rows.push([""]);
+    else if(c!=="\r")r[r.length-1]+=c;
+  }
+  return rows;
+}
+
+$("csv").onchange=async()=>{
+  const f=$("csv").files[0];$("csv").value="";
+  if(!f||!ready)return;
+  const rows=parseCSV(await f.text());
+  const head=(rows.shift()||[]).map(x=>x.trim().toLowerCase());
+  const col=(...n)=>head.findIndex(x=>n.includes(x));
+  const ct=col("title","titolo"),ca=col("authors","author","autori","autore"),cr=col("rating","valutazione"),cs=col("#letto","letto","#read","read");
+  if(ct<0){$("info").textContent="Nel CSV manca la colonna del titolo (title).";return;}
+
+  const autoVerify=$("autoVerifyImport").checked;
+  const key=(t,a)=>(t+"|"+a).toLowerCase();
+  const seen=new Set(Object.values(books).map(b=>key(b.t,b.a)));
+  const validRows=rows.filter(r=>(r[ct]||"").trim());
+  let ok=0,skip=0,swappedCount=0,coverCount=0,i=0;
+
+  for(let idx=0;idx<validRows.length;idx++){
+    const r=validRows[idx];
+    let t=(r[ct]||"").trim();
+    let a=ca>=0?(r[ca]||"").trim():"";
+    let c="";
+
+    if(autoVerify){
+      $("info").textContent="Controllo "+(idx+1)+"/"+validRows.length+"…";
+      const res=await lookupBook(t,a,true);
+      if(res.swapped){t=res.t;a=res.a;swappedCount++;}
+      if(res.c){c=res.c;coverCount++;}
+    }
+
+    if(seen.has(key(t,a))){skip++;continue;}
+    seen.add(key(t,a));
+    let n=cr>=0?parseFloat(r[cr])||0:0;if(n>5)n/=2;
+    const rawSt=cs>=0?(r[cs]||"").trim():"";
+    const s=/^(true|yes|si|sì|1|letto)$/i.test(rawSt)?"Letto":"Da leggere";
+    const id="b"+Date.now()+"-"+i++;
+    books[id]={t,a,s,r:Math.max(0,Math.min(5,Math.round(n))),c};
+    ok++;
+  }
+  localSave();
+  render();
+  $("info").textContent="Importati: "+ok+" · doppioni: "+skip+(autoVerify?" · invertiti: "+swappedCount+" · copertine: "+coverCount:"");
+};
+
+/* ================= VERIFICA E CERCA COPERTINE SU CATALOGO ================= */
+$("fetchAllCoversBtn").onclick=async()=>{
+  const missing=Object.entries(books).filter(([,b])=>!b.c);
+  if(!ready||!Object.keys(books).length){$("info").textContent="Nessun libro nel database.";return;}
+  if(!missing.length){$("info").textContent="Tutti i libri hanno già una copertina!";return;}
+
+  const btn=$("fetchAllCoversBtn");
+  const verifyBtn=$("verifyBtn");
+  btn.disabled=true;
+  verifyBtn.disabled=true;
+  let found=0;
+
+  for(let i=0;i<missing.length;i++){
+    const [id,b]=missing[i];
+    $("info").textContent="Ricerca copertine "+(i+1)+"/"+missing.length+": "+b.t+"…";
+    const res=await lookupBook(b.t,b.a,false);
+    if(res.c&&books[id]){
+      books[id]={...books[id],c:res.c};
+      found++;
+      localSave();
+      render();
+    }
+  }
+
+  btn.disabled=false;
+  verifyBtn.disabled=false;
+  render();
+  $("info").textContent="Ricerca completata · copertine trovate: "+found+" su "+missing.length+".";
+};
+
+/* ================= RESET DATABASE (DOPPIA CONFERMA) ================= */
+let resetArmed=false, resetTimer=null;
+$("resetDbBtn").onclick=()=>{
+  const btn=$("resetDbBtn");
+  if(!resetArmed){
+    resetArmed=true;
+    btn.className="armed";
+    btn.textContent="Confermi reset?";
+    clearTimeout(resetTimer);
+    resetTimer=setTimeout(()=>{
+      resetArmed=false;
+      btn.className="danger";
+      btn.textContent="Reset database";
+    },4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed=false;
+  btn.className="danger";
+  btn.textContent="Reset database";
+  books={};
+  sel=null;
+  editing=null;
+  armed=null;
+  reset();
+  try{localStorage.removeItem(KEY);}catch(e){}
+  render();
+  $("info").textContent="Database resettato. Aggiungi un nuovo libro o clicca 'Carica esempi'.";
+};
+
+$("verifyBtn").onclick=async()=>{
+  const all=Object.entries(books);
+  if(!ready||!all.length){$("info").textContent="Nessun libro da verificare.";return;}
+  $("verifyBtn").disabled=true;
+  const swaps=[];
+  let updatedCovers=0;
+
+  for(let i=0;i<all.length;i++){
+    const [id,b]=all[i];
+    $("info").textContent="Controllo "+(i+1)+"/"+all.length+"…";
+    const res=await lookupBook(b.t,b.a,true);
+    if(res.c&&!b.c){
+      books[id]={...books[id],c:res.c};
+      updatedCovers++;
+    }
+    if(res.swapped){
+      swaps.push([id,b.t,b.a,res.t,res.a]);
+    }
+  }
+  if(updatedCovers>0)localSave();
+  $("verifyBtn").disabled=false;
+  render();
+
+  if(!swaps.length){
+    $("info").textContent="Verifica completata · copertine aggiunte: "+updatedCovers+" · nessun titolo/autore invertito.";
+    return;
+  }
+
+  const d=$("fx");
+  d.textContent="";
+  const card=el("article","",d);
+  card.style.cssText="max-height:80vh;overflow:auto";
+  el("h2","Correzioni proposte: "+swaps.length,card);
+  el("p","Copertine già aggiunte: "+updatedCovers+". Seleziona le inversioni Titolo/Autore da applicare:",card);
+
+  const boxes=swaps.map(([id,oldT,oldA,newT,newA])=>{
+    const l=el("label","",card);
+    l.className="fx-item";
+    const chk=el("input","",l);
+    chk.type="checkbox";
+    chk.checked=true;
+    el("span",oldT+" — "+oldA+"  →  "+newT+" — "+newA,l);
+    return chk;
+  });
+
+  const row=el("div","",card);
+  row.className="dlg-row";
+  const applyBtn=el("button","Applica selezionate",row);
+  applyBtn.type="button";
+  applyBtn.className="pri";
+  applyBtn.onclick=()=>{
+    for(let n=0;n<swaps.length;n++){
+      const [id,,,newT,newA]=swaps[n];
+      if(boxes[n].checked&&books[id]){
+        books[id]={...books[id],t:newT,a:newA};
+      }
+    }
+    localSave();
+    d.close();
+    render();
+    $("info").textContent="Correzioni applicate · copertine aggiunte: "+updatedCovers;
+  };
+  const closeBtn=el("button","Chiudi",row);
+  closeBtn.type="button";
+  closeBtn.onclick=()=>d.close();
+  d.showModal();
+};
+
+/* ================= AVVIO CON 6 LIBRI DI ESEMPIO ================= */
+try{
+  const saved=localStorage.getItem(KEY);
+  if(saved){
+    books=JSON.parse(saved)||{};
+  }else{
+    SAMPLES.forEach((sb,i)=>{books["sample-"+i]={...sb};});
+    localSave();
+  }
+}catch(e){
+  SAMPLES.forEach((sb,i)=>{books["sample-"+i]={...sb};});
+}
+ready=true;
+$("save").disabled=false;
+updateCoverPreview();
+render();
+</script>
+</body>
+</html>
