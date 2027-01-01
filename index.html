@@ -358,6 +358,7 @@ dialog article{
         <button type="button" id="exportDbBtn">Esporta database</button>
         <label class="btn" for="importDb">Importa database</label>
         <input id="importDb" type="file" accept=".json,application/json" hidden>
+        <button type="button" id="apiKeyBtn">Chiave Gemini</button>
         <button type="button" id="resetDbBtn" class="danger">Reset database</button>
       </div>
       <div class="tb-group">
@@ -439,13 +440,13 @@ dialog article{
 
   <dialog id="d"></dialog>
   <dialog id="fx"></dialog>
+  <dialog id="kd"></dialog>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 const ST=["Da leggere","Iniziato","Letto"];
-const KEY="biblioteca", THEME_KEY="biblioteca_tema";
-const SAMPLES=[
+const KEY="biblioteca", THEME_KEY="biblioteca_tema", API_KEY_STORE="biblioteca_gemini_key";
   {t:"Il barone rampante",a:"Italo Calvino",s:"Iniziato",c:"",r:5},
   {t:"La coscienza di Zeno",a:"Italo Svevo",s:"Iniziato",c:"",r:4},
   {t:"Piranesi",a:"Susanna Clarke",s:"Da leggere",c:"",r:0},
@@ -616,7 +617,8 @@ async function queryOpenLibrary(title, author){
 async function fetchGeminiDetails(title, author){
   const t=String(title||"").trim();
   const a=String(author||"").trim();
-  const apiKey="";
+  let apiKey="";
+  try{apiKey=(localStorage.getItem(API_KEY_STORE)||"").trim();}catch(e){}
   const apiUrl="https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key="+apiKey;
   const prompt="Analizza il libro \""+t+"\""+(a?" di "+a:"")+".\n"
     +"1) Scrivi un riassunto e un breve commento critico in italiano di circa 10 righe, tono chiaro, scorrevole e coinvolgente, senza spoiler del finale e senza Markdown.\n"
@@ -1239,60 +1241,60 @@ $("exportDbBtn").onclick=()=>{
 $("importDb").onchange=async()=>{
   const f=$("importDb").files[0];
   $("importDb").value="";
-  if(!f)return;
-  try{
-    const raw=await f.text();
-    const parsed=JSON.parse(raw);
-    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)){
-      $("info").textContent="File JSON non valido per questo database.";
-      return;
-    }
-    const entries=Object.entries(parsed).filter(([,v])=>v&&typeof v==="object"&&typeof v.t==="string"&&v.t.trim());
-    if(!entries.length){
-      $("info").textContent="Nessun libro valido trovato nel backup.";
-      return;
-    }
-    books=Object.fromEntries(entries);
-    sel=null;
-    editing=null;
-    armed=null;
-    reset();
-    localSave();
-    render();
-    $("info").textContent="Database importato: "+entries.length+" libri.";
-  }catch(e){
-    $("info").textContent="Errore durante l'importazione del database JSON.";
-  }
-};
+/* ================= CHIAVE API GEMINI (PER GITHUB PAGES) ================= */
+function updateApiKeyBtn(){
+  let has=false;
+  try{has=Boolean((localStorage.getItem(API_KEY_STORE)||"").trim());}catch(e){}
+  const btn=$("apiKeyBtn");
+  if(btn)btn.textContent=has?"Chiave Gemini ✓":"Chiave Gemini";
+}
+updateApiKeyBtn();
 
-/* ================= VERIFICA E CERCA COPERTINE SU CATALOGO ================= */
-$("fetchAllCoversBtn").onclick=async()=>{
-  const missing=Object.entries(books).filter(([,b])=>!b.c);
-  if(!ready||!Object.keys(books).length){$("info").textContent="Nessun libro nel database.";return;}
-  if(!missing.length){$("info").textContent="Tutti i libri hanno già una copertina!";return;}
+$("apiKeyBtn").onclick=()=>{
+  const d=$("kd");
+  d.textContent="";
+  const card=el("article","",d);
+  el("h2","Chiave API Gemini",card).style.margin="0 0 8px";
+  const desc=el("p","Quando usi l'app pubblicata su GitHub Pages, inserisci qui la tua chiave API gratuita di Google AI Studio (aistudio.google.com). Viene salvata solo nel browser di questo dispositivo e non finisce mai su GitHub.",card);
+  desc.style.cssText="margin:0 0 12px;font-size:13.5px;color:var(--mut);line-height:1.5";
 
-  const btn=$("fetchAllCoversBtn");
-  const verifyBtn=$("verifyBtn");
-  btn.disabled=true;
-  verifyBtn.disabled=true;
-  let found=0;
+  const inp=el("input","",card);
+  inp.type="password";
+  inp.placeholder="Incolla qui la chiave (AIza...)";
+  inp.style.width="100%";
+  try{inp.value=localStorage.getItem(API_KEY_STORE)||"";}catch(e){}
 
-  for(let i=0;i<missing.length;i++){
-    const [id,b]=missing[i];
-    $("info").textContent="Ricerca copertine "+(i+1)+"/"+missing.length+": "+b.t+"…";
-    const res=await lookupBook(b.t,b.a,false);
-    if(res.c&&books[id]){
-      books[id]={...books[id],c:res.c};
-      found++;
-      localSave();
-      render();
-    }
-  }
+  const row=el("div","",card);
+  row.className="dlg-row";
 
-  btn.disabled=false;
-  verifyBtn.disabled=false;
-  render();
-  $("info").textContent="Ricerca completata · copertine trovate: "+found+" su "+missing.length+".";
+  const saveBtn=el("button","Salva chiave",row);
+  saveBtn.type="button";
+  saveBtn.className="pri";
+  saveBtn.onclick=()=>{
+    const v=inp.value.trim();
+    try{
+      if(v)localStorage.setItem(API_KEY_STORE,v);
+      else localStorage.removeItem(API_KEY_STORE);
+    }catch(e){}
+    updateApiKeyBtn();
+    d.close();
+    $("info").textContent=v?"Chiave Gemini salvata solo su questo dispositivo.":"Chiave Gemini rimossa.";
+  };
+
+  const rmBtn=el("button","Rimuovi",row);
+  rmBtn.type="button";
+  rmBtn.className="danger";
+  rmBtn.onclick=()=>{
+    try{localStorage.removeItem(API_KEY_STORE);}catch(e){}
+    updateApiKeyBtn();
+    d.close();
+    $("info").textContent="Chiave Gemini rimossa.";
+  };
+
+  const clBtn=el("button","Chiudi",row);
+  clBtn.type="button";
+  clBtn.onclick=()=>d.close();
+  d.showModal();
 };
 
 /* ================= RESET DATABASE (DOPPIA CONFERMA) ================= */
