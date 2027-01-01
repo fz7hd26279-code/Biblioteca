@@ -561,6 +561,7 @@ function scoreMatch(doc,qTitle,qAuthor){
     score+=tokenSimilarity(na,da)*4;
   }
   if(doc.cover_i)score+=1.5;
+  if(Array.isArray(doc.language)&&doc.language.includes("ita"))score+=3;
   return score;
 }
 
@@ -612,6 +613,9 @@ async function queryOpenLibrary(title, author){
       best={doc,score:sc};
     }
   }
+  // Scarta corrispondenze troppo deboli che portano a copertine errate
+  const minScore=t&&a?4.5:3;
+  if(!best||best.score<minScore)return null;
   return best;
 }
 
@@ -653,7 +657,7 @@ async function fetchGeminiDetails(title, author){
   };
 
   const models=["gemini-3.5-flash-lite","gemini-3-flash-preview","gemini-2.5-flash"];
-  let lastError="";
+  let lastErr="";
   for(const model of models){
     const apiUrl="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(apiKey);
     try{
@@ -662,43 +666,180 @@ async function fetchGeminiDetails(title, author){
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify(payload)
       });
-      if(r.ok){
-        const data=await r.json();
-        const raw=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text;
-        if(raw){
-          const parsed=JSON.parse(raw);
-          return {
-            summary:String(parsed.summary||"").trim(),
-            seriesName:String(parsed.seriesName||"").trim(),
-            seriesBooks:Array.isArray(parsed.seriesBooks)?parsed.seriesBooks.map(x=>String(x||"").trim()).filter(Boolean):[]
-          };
-        }
-      }else{
-        let errTxt="";
-        try{
-          const ej=await r.json();
-          errTxt=(ej&&ej.error&&ej.error.message)?ej.error.message:("HTTP "+r.status);
-        }catch(_){errTxt="HTTP "+r.status;}
-        lastError=model+": "+errTxt;
+      if(!r.ok){
+        const errTxt=await r.text().catch(()=>"");
+        lastErr=model+": "+r.status+(errTxt?" "+errTxt.slice(0,220):"");
+        continue;
+      }
+      const data=await r.json();
+      const raw=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text;
+      if(raw){
+        const parsed=JSON.parse(raw);
+        return {
+          summary:String(parsed.summary||"").trim(),
+          seriesName:String(parsed.seriesName||"").trim(),
+          seriesBooks:Array.isArray(parsed.seriesBooks)?parsed.seriesBooks.map(x=>String(x||"").trim()).filter(Boolean):[]
+        };
       }
     }catch(e){
-      lastError=model+": "+(e&&e.message?e.message:"errore di rete");
+      lastErr=model+": "+(e&&e.message?e.message:String(e));
     }
   }
-  return {error:lastError||"Risposta non valida da Gemini."};
+  return {
+    error:"Impossibile generare il riassunto per \""+t+"\""+(a?" di "+a:"")+".\n\nDettaglio: "+(lastErr||"nessuna risposta dal modello.")
+  };
 }
 
 async function fetchBookDetails(title, author){
+  const res=await fetchGeminiDetails(title,author);
+  if(res&&res.error){
+    return {summary:res.error,seriesName:"",seriesBooks:[]};
+  }
+  return {
+    summary:(res&&res.summary)||"",
+    seriesName:(res&&res.seriesName)||"",
+    seriesBooks:(res&&res.seriesBooks)||[]
+  };
+}
+
+async function lookupBookWithGemini(title, author){
   const t=String(title||"").trim();
   const a=String(author||"").trim();
-  const res=await fetchGeminiDetails(t,a);
-  if(res&&res.summary)return res;
-  const reason=(res&&res.error)?("\n\nDettaglio: "+res.error):"";
-  return {
-    summary:"Impossibile generare il riassunto automaticamente al momento per \""+t+"\""+(a?" di "+a:"")+"."+reason+"\n\nPuoi comunque premere \"Rigenera\" per riprovare oppure scrivere liberamente il tuo riassunto e commento in questo spazio.",
-    seriesName:"",
-    seriesBooks:[]
+  let apiKey="";
+  try{apiKey=(localStorage.getItem(API_KEY_STORE)||"").trim();}catch(e){}
+  if(!apiKey||(!t&&!a))return null;
+
+  const prompt="Per l'edizione ITALIANA del libro \""+t+"\""+(a?" di "+a:"")+", restituisci in JSON il titolo originale (originalTitle), l'autore esatto (author) e un ISBN-13 o ISBN-10 comune dell'edizione italiana (isbn) per trovarne la copertina italiana. Se non lo sai lascia il campo vuoto.";
+  const payload={
+    contents:[{parts:[{text:prompt}]}],
+    generationConfig:{
+      responseMimeType:"application/json",
+      responseSchema:{
+        type:"OBJECT",
+        properties:{
+          originalTitle:{type:"STRING"},
+          author:{type:"STRING"},
+          isbn:{type:"STRING"}
+        }
+      }
+    }
   };
+
+  const models=["gemini-3.5-flash-lite","gemini-3-flash-preview","gemini-2.5-flash"];
+  for(const model of models){
+    const apiUrl="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(apiKey);
+    try{
+      const r=await fetch(apiUrl,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload)
+      });
+      if(!r.ok)continue;
+      const data=await r.json();
+      const raw=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text;
+      if(raw){
+        const parsed=JSON.parse(raw);
+        return {
+          originalTitle:String(parsed.originalTitle||"").trim(),
+          author:String(parsed.author||"").trim(),
+          isbn:String(parsed.isbn||"").trim()
+        };
+      }
+    }catch(e){}
+  }
+  return null;
+}
+
+function scoreGBMatch(info,qTitle,qAuthor){
+  if(!info)return 0;
+  let score=0;
+  const dt=normStr(info.title||"");
+  const da=normStr((info.authors||[]).join(" "));
+  const nt=normStr(qTitle);
+  const na=normStr(qAuthor);
+  if(nt&&dt){
+    if(dt===nt)score+=8;
+    else if(dt.includes(nt)||nt.includes(dt))score+=5;
+    score+=tokenSimilarity(nt,dt)*6;
+  }
+  if(na&&da){
+    if(da.includes(na)||na.includes(da))score+=5;
+    score+=tokenSimilarity(na,da)*4;
+  }
+  if(String(info.language||"").toLowerCase()==="it")score+=4;
+  return score;
+}
+
+async function queryGoogleBooksByISBN(isbn){
+  const clean=String(isbn||"").replace(/[^0-9Xx]/g,"");
+  if(clean.length<10)return "";
+  try{
+    const r=await fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:"+clean+"&maxResults=3");
+    if(!r.ok)return "";
+    const data=await r.json();
+    const items=data&&Array.isArray(data.items)?data.items:[];
+    for(const it of items){
+      const links=it&&it.volumeInfo&&it.volumeInfo.imageLinks;
+      const thumb=links&&(links.thumbnail||links.smallThumbnail);
+      if(thumb)return String(thumb).replace(/^http:\/\//i,"https://");
+    }
+  }catch(e){}
+  return "";
+}
+
+async function queryGoogleBooks(title, author){
+  const t=String(title||"").trim();
+  const a=String(author||"").trim();
+  if(!t&&!a)return "";
+  const qRaw=(t+" "+a).trim();
+  const urls=[
+    "https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(qRaw)+"&langRestrict=it&maxResults=10",
+    "https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(qRaw)+"&maxResults=10",
+    t?"https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(t)+"&langRestrict=it&maxResults=8":"",
+    t?"https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(t)+"&maxResults=8":""
+  ].filter(Boolean);
+  let bestUrl="";
+  let bestScore=0;
+  const minScore=t&&a?3.5:2.5;
+
+  for(const url of urls){
+    try{
+      const r=await fetch(url);
+      if(!r.ok)continue;
+      const data=await r.json();
+      const items=data&&Array.isArray(data.items)?data.items:[];
+      for(const it of items){
+        const info=it&&it.volumeInfo;
+        const links=info&&info.imageLinks;
+        const thumb=links&&(links.thumbnail||links.smallThumbnail);
+        if(!thumb)continue;
+        const sc=scoreGBMatch(info,t,a);
+        if(sc>bestScore){
+          bestScore=sc;
+          bestUrl=String(thumb).replace(/^http:\/\//i,"https://");
+        }
+      }
+      if(bestScore>=minScore)return bestUrl;
+    }catch(e){}
+  }
+  return bestScore>=minScore?bestUrl:"";
+}
+
+function verifyImageUrl(url){
+  return new Promise(resolve=>{
+    if(!url){resolve(false);return;}
+    const img=new Image();
+    const timer=setTimeout(()=>resolve(false),4500);
+    img.onload=()=>{
+      clearTimeout(timer);
+      resolve(img.naturalWidth>20&&img.naturalHeight>20);
+    };
+    img.onerror=()=>{
+      clearTimeout(timer);
+      resolve(false);
+    };
+    img.src=url;
+  });
 }
 
 async function lookupBook(title, author, checkSwap){
@@ -707,6 +848,14 @@ async function lookupBook(title, author, checkSwap){
   const out={t,a,c:"",swapped:false};
   if(!t&&!a)return out;
 
+  // 1) Priorità assoluta: Google Books in italiano (copertine italiane più accurate)
+  const gbDirect=await queryGoogleBooks(t,a);
+  if(gbDirect&&!checkSwap&&await verifyImageUrl(gbDirect)){
+    out.c=gbDirect;
+    return out;
+  }
+
+  // 2) Open Library (con eventuale controllo di inversione Titolo/Autore)
   const direct=await queryOpenLibrary(t,a);
   let best=direct;
 
@@ -720,8 +869,58 @@ async function lookupBook(title, author, checkSwap){
     }
   }
 
+  if(!out.swapped&&gbDirect&&await verifyImageUrl(gbDirect)){
+    out.c=gbDirect;
+    return out;
+  }
+
+  if(out.swapped){
+    const gbSwapped=await queryGoogleBooks(out.t,out.a);
+    if(gbSwapped&&await verifyImageUrl(gbSwapped)){
+      out.c=gbSwapped;
+      return out;
+    }
+  }
+
   if(best&&best.doc&&best.doc.cover_i){
-    out.c="https://covers.openlibrary.org/b/id/"+best.doc.cover_i+"-M.jpg";
+    const olUrl="https://covers.openlibrary.org/b/id/"+best.doc.cover_i+"-M.jpg";
+    if(await verifyImageUrl(olUrl)){
+      out.c=olUrl;
+      return out;
+    }
+  }
+
+  // 3) Fallback potenziato con Gemini: chiede ISBN italiano o titolo originale
+  const gInfo=await lookupBookWithGemini(out.t,out.a);
+  if(gInfo){
+    const isbn=String(gInfo.isbn||"").replace(/[^0-9Xx]/g,"");
+    if(isbn.length>=10){
+      const gbIsbn=await queryGoogleBooksByISBN(isbn);
+      if(gbIsbn&&await verifyImageUrl(gbIsbn)){
+        out.c=gbIsbn;
+        return out;
+      }
+      const olIsbn="https://covers.openlibrary.org/b/isbn/"+isbn+"-M.jpg?default=false";
+      if(await verifyImageUrl(olIsbn)){
+        out.c=olIsbn;
+        return out;
+      }
+    }
+    if(gInfo.originalTitle){
+      const retryGB=await queryGoogleBooks(gInfo.originalTitle,gInfo.author||out.a);
+      if(retryGB&&await verifyImageUrl(retryGB)){
+        out.c=retryGB;
+        return out;
+      }
+      const retryOL=await queryOpenLibrary(gInfo.originalTitle,gInfo.author||out.a);
+      if(retryOL&&retryOL.doc&&retryOL.doc.cover_i){
+        const olOrig="https://covers.openlibrary.org/b/id/"+retryOL.doc.cover_i+"-M.jpg";
+        if(await verifyImageUrl(olOrig)){
+          out.c=olOrig;
+          return out;
+        }
+      }
+    }
   }
   return out;
 }
