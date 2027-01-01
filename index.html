@@ -261,50 +261,59 @@ table.calibre tbody tr.is-selected{background:var(--acc-soft)}
 
 /* Dialog scheda dettaglio e verifica */
 dialog{
-  padding:0;border:0;background:transparent;max-width:92vw;width:440px;color:var(--fg);
+  padding:0;border:0;background:transparent;max-width:95vw;width:680px;color:var(--fg);
 }
 dialog::backdrop{background:rgba(15,23,42,.55);backdrop-filter:blur(3px)}
 dialog article{
-  background:var(--surface);border:1px solid var(--line);border-radius:14px;
-  padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.38);
 }
-.detail-grid{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;margin-bottom:14px}
+.detail-grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;margin-bottom:18px}
 .detail-cover{
-  width:110px;height:160px;object-fit:cover;border-radius:8px;
+  width:150px;height:220px;object-fit:cover;border-radius:10px;
   border:1px solid var(--line);background:var(--surface-2);
 }
 .detail-placeholder{
-  width:110px;height:160px;border-radius:8px;border:1px dashed var(--line);
-  background:var(--surface-2);color:var(--mut);font-size:12px;font-weight:600;
-  display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;
+  width:150px;height:220px;border-radius:10px;border:1px dashed var(--line);
+  background:var(--surface-2);color:var(--mut);font-size:14px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;
 }
-.detail-meta h2{margin:0 0 4px;font-size:18px;line-height:1.2}
-.detail-meta p{margin:0 0 12px;font-size:13px;color:var(--mut)}
-.detail-meta select{width:100%}
-.dlg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.dlg-row button{flex:1 1 auto;min-height:40px;font-size:12.5px}
+.detail-meta h2{margin:0 0 8px;font-size:24px;line-height:1.25}
+.detail-meta p{margin:0 0 14px;font-size:16px;color:var(--mut)}
+.detail-meta select{width:100%;font-size:15px}
+.dlg-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.dlg-row button{flex:1 1 auto;min-height:44px;font-size:14px}
 .detail-extra{
-  margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);
+  margin-top:16px;padding-top:16px;border-top:1px solid var(--line-soft);
   display:flex;flex-direction:column;gap:10px;
 }
 .detail-extra h3{
-  margin:0;font-size:11px;font-weight:800;text-transform:uppercase;
+  margin:0;font-size:13px;font-weight:800;text-transform:uppercase;
   letter-spacing:.05em;color:var(--mut);
 }
 .detail-summary{
-  width:100%;min-height:130px;padding:9px 10px;border-radius:8px;
+  width:100%;min-height:220px;padding:14px 16px;border-radius:10px;
   border:1px solid var(--line);background:var(--surface-2);color:var(--fg);
-  font:inherit;font-size:12.5px;line-height:1.45;resize:vertical;
+  font:inherit;font-size:15.5px;line-height:1.65;resize:vertical;
 }
-.similar-list{
-  margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;
+.series-box{
+  margin-top:4px;padding:14px 16px;border-radius:10px;
+  border:1px solid var(--line);background:var(--surface-2);
 }
-.similar-list li{
-  padding:7px 9px;border-radius:7px;background:var(--surface-2);
-  border:1px solid var(--line-soft);font-size:12.5px;line-height:1.35;
+.series-box[hidden]{display:none}
+.series-name{
+  font-size:15px;font-weight:700;color:var(--fg);margin:0 0 8px;
 }
-.similar-list li strong{color:var(--fg)}
-.similar-list li span{color:var(--mut)}
+.series-list{
+  margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;
+  font-size:14.5px;line-height:1.45;color:var(--fg);
+}
+.series-list li.is-current{
+  font-weight:700;color:var(--acc);
+}
+.series-hint{
+  font-size:13.5px;color:var(--mut);margin:0;font-style:italic;
+}
 .fx-item{
   display:flex;align-items:center;gap:8px;padding:8px;
   border:1px solid var(--line-soft);border-radius:8px;margin-bottom:6px;
@@ -577,238 +586,97 @@ async function queryOpenLibrary(title, author){
   let docs=await fetchOL(p1);
 
   // 2) Fallback fuzzy generico (utile per refusi, sottotitoli o piccole differenze)
-  if(!docs.length||!docs.some(d=>d.cover_i)){
+  if(!docs.length){
     const p2=new URLSearchParams();
-    p2.set("q",[t,a].filter(Boolean).join(" "));
-    p2.set("limit","10");
-    const fuzzyDocs=await fetchOL(p2);
-    if(fuzzyDocs.length)docs=docs.concat(fuzzyDocs);
+    p2.set("q",(t+" "+a).trim());
+    p2.set("limit","8");
+    docs=await fetchOL(p2);
   }
 
-  // 3) Ulteriore fallback solo titolo (se l'autore era impreciso)
-  if((!docs.length||!docs.some(d=>d.cover_i))&&t){
+  // 3) Fallback ulteriore usando solo il titolo
+  if(!docs.length&&t){
     const p3=new URLSearchParams();
     p3.set("q",t);
-    p3.set("limit","10");
-    const titleDocs=await fetchOL(p3);
-    if(titleDocs.length)docs=docs.concat(titleDocs);
+    p3.set("limit","8");
+    docs=await fetchOL(p3);
   }
 
   if(!docs.length)return null;
-  let best=null,bestScore=-1;
-  for(const d of docs){
-    const sc=scoreMatch(d,t,a);
-    if(sc>bestScore){bestScore=sc;best=d;}
-  }
-  return best?{doc:best,score:bestScore}:null;
-}
 
-async function translateToItalian(text){
-  const clean=String(text||"").trim();
-  if(!clean)return "";
-  // Se il testo è già chiaramente in italiano evita chiamate superflue
-  const itWords=(clean.toLowerCase().match(/\b(il|lo|la|gli|le|del|della|dei|degli|delle|che|una|un|con|per|sono|nella|nello|storia|romanzo|vita|libro|autore|suo|sua|questo|questa)\b/g)||[]).length;
-  const enWords=(clean.toLowerCase().match(/\b(the|and|of|to|in|is|that|for|with|as|his|her|was|from|by|story|novel|life|book|author|this|which)\b/g)||[]).length;
-  if(itWords>=3&&itWords>enWords)return clean;
-
-  // MyMemory API accetta blocchi fino a ~450 caratteri per richiesta
-  const chunkText=clean.slice(0,800);
-  const chunks=[];
-  let remaining=chunkText;
-  while(remaining.length>0){
-    if(remaining.length<=450){chunks.push(remaining);break;}
-    let cut=remaining.lastIndexOf(". ",450);
-    if(cut<150)cut=remaining.lastIndexOf(" ",450);
-    if(cut<150)cut=450;
-    chunks.push(remaining.slice(0,cut+1).trim());
-    remaining=remaining.slice(cut+1).trim();
-  }
-
-  try{
-    const translated=[];
-    for(const part of chunks){
-      const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(part)+"&langpair=en|it";
-      const r=await fetch(url);
-      if(!r.ok){translated.push(part);continue;}
-      const data=await r.json();
-      const tr=data&&data.responseData&&data.responseData.translatedText;
-      translated.push(tr?String(tr).trim():part);
+  let best=null;
+  for(const doc of docs){
+    const sc=scoreMatch(doc,t,a);
+    if(!best||sc>best.score){
+      best={doc,score:sc};
     }
-    return translated.join(" ").trim()||clean;
-  }catch(e){
-    return clean;
   }
+  return best;
 }
 
-async function fetchBookDetails(title, author, currentId){
+async function fetchGeminiDetails(title, author){
   const t=String(title||"").trim();
   const a=String(author||"").trim();
-  let summary="";
-  const normSelf=normStr(t);
-  const normAuthor=normStr(a);
-  const candidates=new Map(); // key: normTitle -> {t,a,score,tags:Set}
-  const sourceSubjects=new Set();
-
-  const stopRe=/^(accessible|protected|lending|in library|overdrive|large type|fiction|general|literature|books?|reading|italian|english|french|spanish|novel|romanzi?|letteratura|libro|series|translation|classic|classics|history|biography|memoir|youth|adult|children|young adult|nyt|bestseller|award|winner|ebook|audiobook|hardcover|paperback)$/i;
-
-  const cleanTag=(s)=>{
-    if(typeof s!=="string")return "";
-    const parts=s.split(/--|,|\//);
-    const first=parts[0].trim();
-    if(first.length<4||first.length>30)return "";
-    if(stopRe.test(first))return "";
-    return first.toLowerCase();
-  };
-
-  const addCandidate=(ct,ca,tag,bonus,allowSameAuthor)=>{
-    const nt=normStr(ct);
-    const na=normStr(ca);
-    if(!nt||nt===normSelf||nt.length<2)return;
-    if(!allowSameAuthor&&normAuthor&&na&&na===normAuthor)return;
-    const existing=candidates.get(nt);
-    if(existing){
-      existing.score+=bonus;
-      if(tag)existing.tags.add(tag);
-      return;
-    }
-    const tags=new Set();
-    if(tag)tags.add(tag);
-    candidates.set(nt,{
-      t:String(ct).trim(),
-      a:String(ca||"Autore sconosciuto").trim(),
-      score:bonus,
-      tags
-    });
-  };
-
-  // 1) Recupero descrizione reale e soggetti specifici da Open Library
-  const olRes=await queryOpenLibrary(t,a);
-  if(olRes&&olRes.doc){
-    const doc=olRes.doc;
-    let workSubjects=[];
-    if(doc.key){
-      try{
-        const wr=await fetch("https://openlibrary.org"+doc.key+".json");
-        if(wr.ok){
-          const wd=await wr.json();
-          if(typeof wd.description==="string")summary=wd.description.trim();
-          else if(wd.description&&typeof wd.description.value==="string")summary=wd.description.value.trim();
-          if(Array.isArray(wd.subjects))workSubjects=wd.subjects;
-        }
-      }catch(e){}
-    }
-    [...workSubjects,...(doc.subject||[])].forEach(s=>{
-      const ct=cleanTag(s);
-      if(ct)sourceSubjects.add(ct);
-    });
-  }
-
-  // 2) Arricchimento descrizione e categorie da Google Books (priorità lingua italiana)
-  let gCategories=[];
-  try{
-    const gq=encodeURIComponent([t,a].filter(Boolean).join(" "));
-    const gr=await fetch("https://www.googleapis.com/books/v1/volumes?q="+gq+"&langRestrict=it&maxResults=5");
-    if(gr.ok){
-      const gd=await gr.json();
-      const items=gd&&Array.isArray(gd.items)?gd.items:[];
-      for(const it of items){
-        const vi=it.volumeInfo||{};
-        if(vi.description&&vi.description.length>60){
-          summary=vi.description.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
-        }
-        if(Array.isArray(vi.categories)){
-          vi.categories.forEach(c=>{
-            const ct=cleanTag(c);
-            if(ct){
-              sourceSubjects.add(ct);
-              if(!gCategories.includes(ct))gCategories.push(ct);
-            }
-          });
-        }
-      }
-    }
-    if(!summary||!gCategories.length){
-      const gr2=await fetch("https://www.googleapis.com/books/v1/volumes?q="+gq+"&maxResults=6");
-      if(gr2.ok){
-        const gd2=await gr2.json();
-        const items2=gd2&&Array.isArray(gd2.items)?gd2.items:[];
-        for(const it of items2){
-          const vi=it.volumeInfo||{};
-          if(!summary&&vi.description&&vi.description.length>60){
-            summary=vi.description.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  const apiKey="";
+  const apiUrl="https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key="+apiKey;
+  const prompt="Analizza il libro \""+t+"\""+(a?" di "+a:"")+".\n"
+    +"1) Scrivi un riassunto e un breve commento critico in italiano di circa 10 righe, tono chiaro, scorrevole e coinvolgente, senza spoiler del finale e senza Markdown.\n"
+    +"2) Verifica se fa parte di una serie o saga letteraria. Se sì, indica il nome della serie e l'elenco completo dei libri nell'ordine corretto di lettura (incluso questo libro). Se è un libro autoconclusivo, lascia seriesName vuoto e seriesBooks come array vuoto.";
+  const payload={
+    contents:[{parts:[{text:prompt}]}],
+    systemInstruction:{
+      parts:[{text:"Sei un esperto critico letterario italiano. Rispondi sempre e solo in italiano rispettando esattamente lo schema JSON richiesto."}]
+    },
+    generationConfig:{
+      responseMimeType:"application/json",
+      responseSchema:{
+        type:"OBJECT",
+        properties:{
+          summary:{type:"STRING"},
+          seriesName:{type:"STRING"},
+          seriesBooks:{
+            type:"ARRAY",
+            items:{type:"STRING"}
           }
-          if(Array.isArray(vi.categories)){
-            vi.categories.forEach(c=>{
-              const ct=cleanTag(c);
-              if(ct){
-                sourceSubjects.add(ct);
-                if(!gCategories.includes(ct))gCategories.push(ct);
-              }
-            });
-          }
-        }
+        },
+        propertyOrdering:["summary","seriesName","seriesBooks"]
       }
     }
-  }catch(e){}
-
-  // 3) Interrogazione parallela dei top 5 temi su Open Library Subjects
-  const topSubjects=[...sourceSubjects].slice(0,5);
-  await Promise.all(topSubjects.map(async(subj)=>{
-    const slug=subj.replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
-    if(!slug)return;
+  };
+  for(let attempt=0;attempt<3;attempt++){
     try{
-      const sr=await fetch("https://openlibrary.org/subjects/"+slug+".json?limit=25");
-      if(!sr.ok)return;
-      const sd=await sr.json();
-      const works=sd&&Array.isArray(sd.works)?sd.works:[];
-      for(const w of works){
-        if(!w.title)continue;
-        const wa=(w.authors&&w.authors[0]&&w.authors[0].name)||"";
-        addCandidate(w.title,wa,subj,3,false);
-      }
-    }catch(e){}
-  }));
-
-  // 4) Interrogazione parallela su Google Books per categoria (preferenza lingua italiana)
-  const gQueryTags=(gCategories.length?gCategories:topSubjects).slice(0,3);
-  await Promise.all(gQueryTags.map(async(tag)=>{
-    try{
-      const cg=encodeURIComponent('subject:"'+tag+'"');
-      const cr=await fetch("https://www.googleapis.com/books/v1/volumes?q="+cg+"&langRestrict=it&maxResults=12");
-      if(!cr.ok)return;
-      const cd=await cr.json();
-      const cItems=cd&&Array.isArray(cd.items)?cd.items:[];
-      for(const cit of cItems){
-        const cvi=cit.volumeInfo||{};
-        if(cvi.title){
-          addCandidate(cvi.title,(cvi.authors||[])[0]||"Autore sconosciuto",tag,3.5,false);
+      const r=await fetch(apiUrl,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload)
+      });
+      if(r.ok){
+        const data=await r.json();
+        const raw=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text;
+        if(raw){
+          const parsed=JSON.parse(raw);
+          return {
+            summary:String(parsed.summary||"").trim(),
+            seriesName:String(parsed.seriesName||"").trim(),
+            seriesBooks:Array.isArray(parsed.seriesBooks)?parsed.seriesBooks.map(x=>String(x||"").trim()).filter(Boolean):[]
+          };
         }
       }
     }catch(e){}
-  }));
-
-  // 5) Bonus affinità lessicale con la descrizione/titolo del libro
-  const kw=normStr(t+" "+summary).split(" ").filter(w=>w.length>5).slice(0,12);
-  let similar=[...candidates.values()].map(c=>{
-    const nt=normStr(c.t);
-    for(const w of kw){if(nt.includes(w))c.score+=0.6;}
-    const reason=c.tags.size?[...c.tags].slice(0,2).join(", "):"";
-    return {t:c.t,a:c.a,score:c.score,reason};
-  });
-
-  similar.sort((x,y)=>y.score-x.score||x.t.localeCompare(y.t,"it"));
-  similar=similar.slice(0,5);
-
-  // 6) Traduzione automatica in italiano del riassunto se recuperato in lingua straniera
-  if(summary){
-    if(summary.length>760)summary=summary.slice(0,760).replace(/\s+\S*$/,"")+"…";
-    summary=await translateToItalian(summary);
-    summary+="\n\nCommento: \""+t+"\""+(a?" di "+a:"")+" è una lettura consigliata per chi apprezza opere dal forte impatto narrativo e personaggi ben delineati. Ideale per arricchire la propria biblioteca personale con uno stile coinvolgente.";
-  }else{
-    summary="Riassunto non trovato automaticamente in rete per \""+t+"\""+(a?" di "+a:"")+".\n\nCommento: puoi comunque modificare o completare liberamente questo testo direttamente nella scheda del libro. Questo titolo è stato catalogato nella tua biblioteca e resta facilmente consultabile in base al suo stato di lettura e alla valutazione assegnata.";
+    if(attempt<2)await new Promise(res=>setTimeout(res,1000*Math.pow(2,attempt)));
   }
+  return null;
+}
 
-  return {summary,similar:similar.slice(0,5)};
+async function fetchBookDetails(title, author){
+  const t=String(title||"").trim();
+  const a=String(author||"").trim();
+  const res=await fetchGeminiDetails(t,a);
+  if(res&&res.summary)return res;
+  return {
+    summary:"Impossibile generare il riassunto automaticamente al momento per \""+t+"\""+(a?" di "+a:"")+".\n\nPuoi comunque premere \"Rigenera\" per riprovare oppure scrivere liberamente il tuo riassunto e commento in questo spazio.",
+    seriesName:"",
+    seriesBooks:[]
+  };
 }
 
 async function lookupBook(title, author, checkSwap){
@@ -1062,20 +930,20 @@ function detail(){
   cl.type="button";
   cl.onclick=()=>{sel=null;render();};
 
-  // Campi automatici: riassunto/commento (~10 righe) e 5 libri simili suggeriti
+  // Campo automatico: riassunto e commento generato da Gemini (~10 righe)
   const extra=el("div","",c);
   extra.className="detail-extra";
 
   const sumHead=el("div","",extra);
   sumHead.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px";
-  el("h3","Riassunto e commento",sumHead);
+  el("h3","Riassunto e commento (Gemini)",sumHead);
   const regenBtn=el("button","Rigenera",sumHead);
   regenBtn.type="button";
-  regenBtn.style.cssText="min-height:28px;padding:0 8px;font-size:11px;border-radius:6px";
+  regenBtn.style.cssText="min-height:34px;padding:0 12px;font-size:12.5px;border-radius:7px";
 
   const sumArea=el("textarea","",extra);
   sumArea.className="detail-summary";
-  sumArea.placeholder="Generazione automatica del riassunto e del commento…";
+  sumArea.placeholder="Generazione automatica del riassunto e del commento in italiano con Gemini…";
   sumArea.value=b.summary||"";
   sumArea.onchange=()=>{
     if(books[id]){
@@ -1084,50 +952,69 @@ function detail(){
     }
   };
 
-  el("h3","5 libri simili suggeriti",extra);
-  const simList=el("ul","",extra);
-  simList.className="similar-list";
-  const renderSim=(items)=>{
-    simList.textContent="";
-    if(!items||!items.length){
+  // Sezione serie / ordine di lettura (visibile solo se il libro fa parte di una serie)
+  const seriesBox=el("div","",extra);
+  seriesBox.className="series-box";
+
+  const renderSeries=(seriesName, seriesBooks, loading)=>{
+    seriesBox.textContent="";
+    if(loading){
+      seriesBox.hidden=false;
+      el("p","Verifica eventuale serie o saga in corso…",seriesBox).className="series-hint";
       return;
     }
-    items.slice(0,5).forEach(it=>{
-      const li=el("li","",simList);
-      el("strong",it.t,li);
-      el("span"," — "+(it.a||"Autore sconosciuto"),li);
-      if(it.reason){
-        const tag=el("span"," ("+it.reason+")",li);
-        tag.style.cssText="font-size:11px;opacity:.78";
+    const list=Array.isArray(seriesBooks)?seriesBooks.filter(Boolean):[];
+    if(!list.length){
+      seriesBox.hidden=true;
+      return;
+    }
+    seriesBox.hidden=false;
+    el("h3","Serie · Ordine di lettura",seriesBox).style.marginBottom="6px";
+    if(seriesName)el("div",seriesName,seriesBox).className="series-name";
+    const ol=el("ol","",seriesBox);
+    ol.className="series-list";
+    const nt=normStr(b.t);
+    for(const item of list){
+      const li=el("li",item,ol);
+      const ni=normStr(item);
+      if(nt&&ni&&(ni.includes(nt)||nt.includes(ni))){
+        li.className="is-current";
+        li.textContent=item+" (questo libro)";
       }
-    });
+    }
   };
 
+  renderSeries(b.seriesName||"", b.seriesBooks||[], false);
+
+  const hasLoadedSeries=Object.prototype.hasOwnProperty.call(b,"seriesBooks");
   const loadDetails=async(force)=>{
-    if(!force&&b.summary&&Array.isArray(b.similar)&&b.similar.length){
-      renderSim(b.similar);
+    if(!force&&b.summary&&hasLoadedSeries){
       return;
     }
     regenBtn.disabled=true;
-    regenBtn.textContent="Carico…";
-    if(force||!b.summary)sumArea.placeholder="Generazione e traduzione in italiano…";
-    if(force||!Array.isArray(b.similar)||!b.similar.length)renderSim([]);
-    const res=await fetchBookDetails(b.t,b.a,id);
+    regenBtn.textContent="Genero…";
+    sumArea.placeholder="Gemini sta scrivendo il riassunto e verificando la serie…";
+    renderSeries("",[],true);
+    const res=await fetchBookDetails(b.t,b.a);
     if(books[id]){
-      books[id]={...books[id],summary:res.summary,similar:res.similar};
+      books[id]={
+        ...books[id],
+        summary:res.summary,
+        seriesName:res.seriesName||"",
+        seriesBooks:res.seriesBooks||[]
+      };
       localSave();
     }
     if(sumArea.isConnected){
       sumArea.value=res.summary;
-      renderSim(res.similar);
+      renderSeries(res.seriesName||"", res.seriesBooks||[], false);
       regenBtn.disabled=false;
       regenBtn.textContent="Rigenera";
     }
   };
 
   regenBtn.onclick=()=>loadDetails(true);
-  if(b.similar&&b.similar.length)renderSim(b.similar);
-  if(!b.summary||!b.similar||!b.similar.length)loadDetails(false);
+  if(!b.summary||!hasLoadedSeries)loadDetails(false);
 
   d.oncancel=e=>{e.preventDefault();sel=null;render();};
   if(!d.open)d.showModal();
