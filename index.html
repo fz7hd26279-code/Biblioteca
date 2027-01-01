@@ -339,7 +339,7 @@ dialog article{
         <h1>La mia biblioteca</h1>
         <div class="info" id="info">Caricamento…</div>
       </div>
-      <button type="button" id="themeBtn">Tema: Auto</button>
+      <button type="button" id="themeBtn">Tema: Chiaro</button>
     </div>
     <div class="toolbar-grid">
       <div class="tb-group">
@@ -457,7 +457,7 @@ const SAMPLES=[
 ];
 
 let books={}, sel=null, editing=null, armed=null, rating=0, cover="";
-let ready=false, themeMode="auto";
+let ready=false, themeMode="light";
 
 ST.forEach(x=>{$("s").add(new Option(x));$("f").add(new Option(x));});
 
@@ -475,8 +475,8 @@ $("themeBtn").onclick=()=>{
 try{
   const savedTheme=localStorage.getItem(THEME_KEY);
   if(savedTheme==="dark"||savedTheme==="light"||savedTheme==="auto")applyTheme(savedTheme);
-  else applyTheme("auto");
-}catch(e){applyTheme("auto");}
+  else applyTheme("light");
+}catch(e){applyTheme("light");}
 
 function el(tag,text,parent){
   const e=document.createElement(tag);
