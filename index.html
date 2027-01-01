@@ -447,6 +447,7 @@ dialog article{
 const $=id=>document.getElementById(id);
 const ST=["Da leggere","Iniziato","Letto"];
 const KEY="biblioteca", THEME_KEY="biblioteca_tema", API_KEY_STORE="biblioteca_gemini_key";
+const SAMPLES=[
   {t:"Il barone rampante",a:"Italo Calvino",s:"Iniziato",c:"",r:5},
   {t:"La coscienza di Zeno",a:"Italo Svevo",s:"Iniziato",c:"",r:4},
   {t:"Piranesi",a:"Susanna Clarke",s:"Da leggere",c:"",r:0},
@@ -1241,6 +1242,61 @@ $("exportDbBtn").onclick=()=>{
 $("importDb").onchange=async()=>{
   const f=$("importDb").files[0];
   $("importDb").value="";
+  if(!f)return;
+  try{
+    const parsed=JSON.parse(await f.text());
+    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)){
+      $("info").textContent="File JSON non valido.";
+      return;
+    }
+    let added=0;
+    for(const [id,b] of Object.entries(parsed)){
+      if(b&&typeof b==="object"&&b.t){
+        books[id]={
+          t:String(b.t).trim(),
+          a:String(b.a||"").trim(),
+          s:ST.includes(b.s)?b.s:"Da leggere",
+          r:Math.max(0,Math.min(5,Number(b.r)||0)),
+          c:String(b.c||""),
+          summary:b.summary?String(b.summary):"",
+          seriesName:b.seriesName?String(b.seriesName):"",
+          seriesBooks:Array.isArray(b.seriesBooks)?b.seriesBooks.map(String):[]
+        };
+        added++;
+      }
+    }
+    localSave();
+    render();
+    $("info").textContent="Database importato ("+added+" libri).";
+  }catch(e){
+    $("info").textContent="Errore durante la lettura del file JSON.";
+  }
+};
+
+/* ================= CERCA TUTTE LE COPERTINE ================= */
+$("fetchAllCoversBtn").onclick=async()=>{
+  const missing=Object.entries(books).filter(([,b])=>!b.c);
+  if(!ready||!missing.length){
+    $("info").textContent="Tutti i libri hanno già una copertina.";
+    return;
+  }
+  $("fetchAllCoversBtn").disabled=true;
+  let found=0;
+  for(let i=0;i<missing.length;i++){
+    const [id,b]=missing[i];
+    $("info").textContent="Ricerca copertine "+(i+1)+"/"+missing.length+"…";
+    const res=await lookupBook(b.t,b.a,false);
+    if(res.c&&books[id]){
+      books[id]={...books[id],c:res.c};
+      found++;
+      localSave();
+      render();
+    }
+  }
+  $("fetchAllCoversBtn").disabled=false;
+  $("info").textContent="Ricerca completata · copertine trovate: "+found+"/"+missing.length+".";
+};
+
 /* ================= CHIAVE API GEMINI (PER GITHUB PAGES) ================= */
 function updateApiKeyBtn(){
   let has=false;
